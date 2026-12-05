@@ -832,3 +832,9 @@ body:not(.in-menu) .start-screen,
   z-index: 51;
   pointer-events: auto;
 }
+/* OPRAVA SKRYTI UVODNI OBRAZOVKY PO KLIKNUTI NA SPUSTIT SIMULACI */
+body:not(.in-menu) .start-screen,
+#startScreenOverlay.hidden,
+.start-screen.hidden {
+  display: none !important;
+}
