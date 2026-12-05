@@ -1,28 +1,22 @@
-/* =========================================================
-   3. HLAVNI CHAT OKNO — CLEAN NATIVE DISCORD / 2026 UI
-   ========================================================= */
 .chat-main {
   flex: 1;
   background-color: #313338;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  position: relative;
 }
 
-/* HORNI LISTA CHATU */
 .chat-header {
   height: 48px;
   padding: 0 16px;
   background-color: #313338;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  box-shadow: 0 1px 0 rgba(4, 4, 5, 0.2), 0 1.5px 0 rgba(6, 6, 7, 0.05);
+  box-shadow: 0 1px 0 rgba(4, 4, 5, 0.2);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   flex-shrink: 0;
-  z-index: 5;
 }
 
 .chat-header-left {
@@ -35,56 +29,20 @@
 .chat-title {
   font-weight: 700;
   font-size: 15px;
-  letter-spacing: -0.01em;
   color: #f2f3f5;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .phase-tag {
   background: #232428;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.07);
   color: #b5bac1;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 600;
   padding: 2px 7px;
   border-radius: 4px;
-  letter-spacing: 0.02em;
-}
-
-/* TLACITKA V HORNIM HEADERU */
-.detective-toggle-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: #2b2d31;
-  color: #dbdee1;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 5px 10px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
-}
-
-.detective-toggle-btn:hover {
-  background: #35373c;
-  color: #ffffff;
-}
-
-.detective-toggle-btn.active {
-  background: rgba(240, 178, 50, 0.14);
-  border-color: rgba(240, 178, 50, 0.55);
-  color: #f0b232;
 }
 
 .btn-block-user {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
   background: #da373c;
   color: #ffffff;
   border: none;
@@ -103,88 +61,47 @@
 .btn-block-user:disabled {
   background: #248046;
   color: #ffffff;
-  opacity: 0.9;
   cursor: default;
 }
 
-/* LISTA PRO DETEKTIVNI REZIM */
-.detective-hint-bar {
-  background: #232428;
-  border-bottom: 1px solid rgba(240, 178, 50, 0.25);
-  color: #dbdee1;
-  padding: 7px 16px;
-  font-size: 12.5px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.detective-hint-bar strong {
-  color: #f0b232;
-}
-
-/* OBLAST ZPRAV (NATIVNI DISCORD STREAM) */
 .messages-area {
   flex: 1;
   overflow-y: auto;
-  padding: 16px 0 20px;
+  padding: 16px 0 18px;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  scroll-behavior: smooth;
-}
-
-.messages-area::-webkit-scrollbar {
-  width: 8px;
-}
-
-.messages-area::-webkit-scrollbar-track {
-  background: #2b2d31;
-}
-
-.messages-area::-webkit-scrollbar-thumb {
-  background: #1a1b1e;
-  border-radius: 4px;
 }
 
 .welcome-card {
-  margin: 8px 16px 18px;
-  padding-bottom: 16px;
+  margin: 4px 16px 14px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding-bottom: 14px;
 }
 
 .welcome-card h2 {
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 700;
-  letter-spacing: -0.02em;
   color: #f2f3f5;
-  margin: 10px 0 4px;
+  margin: 8px 0 4px;
 }
 
 .welcome-card p {
-  font-size: 13.5px;
+  font-size: 13px;
   color: #b5bac1;
   line-height: 1.45;
-  margin: 0;
 }
 
-/* JEDNOTLIVA ZPRAVA */
 .msg-row {
   display: flex;
   gap: 16px;
-  padding: 6px 16px;
-  margin-top: 6px;
+  padding: 5px 16px;
+  margin-top: 4px;
   transition: background-color 0.08s ease;
-  animation: msgFadeIn 0.16s ease-out;
 }
 
 .msg-row:hover {
-  background-color: rgba(2, 2, 2, 0.06);
-}
-
-@keyframes msgFadeIn {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
+  background: rgba(2, 2, 2, 0.06);
 }
 
 .msg-body {
@@ -203,7 +120,6 @@
   font-weight: 600;
   font-size: 15px;
   color: #f2f3f5;
-  cursor: default;
 }
 
 .msg-author.predator { color: #f23f43; }
@@ -213,19 +129,16 @@
 
 .bot-badge {
   background: #5865f2;
-  color: #ffffff;
+  color: #fff;
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.03em;
   padding: 1px 4px;
   border-radius: 3px;
-  vertical-align: middle;
 }
 
 .msg-time {
   font-size: 11px;
   color: #949ba4;
-  font-weight: 500;
 }
 
 .msg-text {
@@ -235,7 +148,6 @@
   word-wrap: break-word;
 }
 
-/* INDIKATOR PSANI (TYPING) */
 .typing-bar {
   padding: 2px 16px 6px;
   font-size: 12px;
@@ -243,14 +155,8 @@
   min-height: 22px;
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   flex-shrink: 0;
-}
-
-.typing-dots {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
 }
 
 .typing-dots span {
@@ -270,32 +176,14 @@
   40% { opacity: 1; }
 }
 
-/* DETEKTIVNI REZIM — KLIKATELNE USEKY TEXTU */
-.messages-area.detective-active .inspectable-chunk {
-  border-radius: 3px;
-  padding: 1px 2px;
-  cursor: pointer;
-  transition: background-color 0.12s ease;
-}
-
-.messages-area.detective-active .inspectable-chunk:hover {
-  background-color: rgba(240, 178, 50, 0.18);
-  outline: 1px dashed rgba(240, 178, 50, 0.5);
-}
-
-.inspectable-chunk.checked-benign {
-  opacity: 0.65;
-}
-
 .red-flag-phrase.spotted {
-  background: rgba(242, 63, 67, 0.18);
   border-bottom: 2px solid #f23f43;
+  background: rgba(242, 63, 67, 0.18);
   color: #ffd6d7;
   padding: 1px 3px;
   border-radius: 2px;
 }
 
-/* INLINE ROZBOR ODHALENE MANIPULACE */
 .inline-analysis-card {
   margin-top: 8px;
   background: #2b2d31;
@@ -305,7 +193,7 @@
   font-size: 13px;
   line-height: 1.45;
   color: #dbdee1;
-  max-width: 560px;
+  max-width: 540px;
 }
 
 .analysis-header {
@@ -316,30 +204,27 @@
   font-weight: 700;
   color: #f0b232;
   font-size: 12.5px;
-  gap: 8px;
 }
 
 .analysis-badge {
-  background: rgba(35, 165, 90, 0.15);
+  background: rgba(35, 165, 90, 0.16);
   color: #57f287;
   padding: 1px 7px;
   border-radius: 3px;
   font-size: 11px;
-  font-weight: 700;
 }
 
 .analysis-body {
   color: #b5bac1;
 }
 
-/* DISCORD EMBEDS */
 .discord-embed {
   margin-top: 8px;
   background: #2b2d31;
   border-left: 4px solid #5865f2;
   border-radius: 4px;
   padding: 12px 14px;
-  max-width: 432px;
+  max-width: 430px;
 }
 
 .discord-embed.danger {
@@ -363,21 +248,9 @@
   line-height: 1.4;
 }
 
-.embed-desc code {
-  background: #1e1f22;
-  padding: 2px 5px;
-  border-radius: 3px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12px;
-  color: #dbdee1;
-}
-
 .embed-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
   background: #248046;
-  color: #ffffff;
+  color: #fff;
   border: none;
   padding: 7px 14px;
   border-radius: 3px;
@@ -387,24 +260,11 @@
   transition: background-color 0.12s ease;
 }
 
-.embed-btn:hover:not(:disabled) {
-  background: #1a6334;
-}
+.embed-btn:hover:not(:disabled) { background: #1a6334; }
+.embed-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.embed-btn.secondary { background: #4e5058; }
+.embed-btn.secondary:hover:not(:disabled) { background: #6d6f78; }
 
-.embed-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.embed-btn.secondary {
-  background: #4e5058;
-}
-
-.embed-btn.secondary:hover:not(:disabled) {
-  background: #6d6f78;
-}
-
-/* VOICE MESSAGE PLAYER */
 .voice-box {
   display: flex;
   align-items: center;
@@ -422,7 +282,7 @@
   height: 32px;
   border-radius: 50%;
   background: #5865f2;
-  color: #ffffff;
+  color: #fff;
   border: none;
   cursor: pointer;
   font-size: 12px;
@@ -430,11 +290,6 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: background-color 0.12s ease;
-}
-
-.voice-play-btn:hover {
-  background: #4752c4;
 }
 
 .voice-bars {
@@ -461,30 +316,20 @@
   to { height: 18px; }
 }
 
-/* KARTA ZPETNE VAZBY (SLEEK, BEZ AI BALASTU) */
 .feedback-banner {
   margin: 0 16px 10px;
   padding: 12px 14px;
   border-radius: 4px;
   background: #1e1f22;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.07);
   font-size: 13px;
   line-height: 1.48;
   display: none;
-  animation: msgFadeIn 0.16s ease-out;
 }
 
-.feedback-banner.good {
-  border-left: 4px solid #23a55a;
-}
-
-.feedback-banner.meh {
-  border-left: 4px solid #f0b232;
-}
-
-.feedback-banner.bad {
-  border-left: 4px solid #f23f43;
-}
+.feedback-banner.good { border-left: 4px solid #23a55a; }
+.feedback-banner.meh { border-left: 4px solid #f0b232; }
+.feedback-banner.bad { border-left: 4px solid #f23f43; }
 
 .fb-top {
   display: flex;
@@ -495,9 +340,6 @@
 }
 
 .fb-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
   font-weight: 700;
   font-size: 13.5px;
 }
@@ -507,7 +349,7 @@
 .feedback-banner.bad .fb-title { color: #f23f43; }
 
 .fb-delta {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 11.5px;
   font-weight: 700;
   padding: 2px 7px;
@@ -533,11 +375,6 @@
   gap: 7px;
 }
 
-.fb-rule strong {
-  color: #f2f3f5;
-}
-
-/* SPODNI PANEL ODPOVEDI (DISCORD QUICK-ACTION BAR) */
 .choices-panel {
   background: #313338;
   padding: 0 16px 16px;
@@ -548,9 +385,8 @@
 .cooldown-bar-wrap {
   height: 2px;
   background: rgba(255, 255, 255, 0.06);
-  width: calc(100% - 32px);
-  margin: 0 auto 10px;
-  border-radius: 2px;
+  width: 100%;
+  margin-bottom: 8px;
   overflow: hidden;
 }
 
@@ -558,7 +394,6 @@
   height: 100%;
   width: 0%;
   background: #5865f2;
-  transition: width 0.1s linear;
 }
 
 .choices-header {
@@ -574,12 +409,6 @@
   gap: 8px;
 }
 
-#choicesPromptText {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
 .cooldown-pill {
   background: #232428;
   color: #f0b232;
@@ -589,7 +418,6 @@
   font-size: 11px;
   font-weight: 600;
   text-transform: none;
-  letter-spacing: 0;
   display: none;
   white-space: nowrap;
 }
@@ -612,7 +440,6 @@
   border-radius: 4px;
   text-align: left;
   font-size: 13.5px;
-  line-height: 1.38;
   cursor: pointer;
   transition: background-color 0.1s ease, border-color 0.1s ease;
   display: flex;
@@ -625,21 +452,16 @@
   border-color: rgba(88, 101, 242, 0.65);
 }
 
-.choice-btn:active:not(:disabled) {
-  background: #4752c4;
-}
-
 .choice-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
 
-/* KEYCAP STYL KLAVESOVE ZKRATKY */
 .choice-key {
   background: #1e1f22;
   color: #b5bac1;
   border-bottom: 2px solid #111214;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
   padding: 2px 6px;
