@@ -1,4 +1,4 @@
-const DISCORD_REDIRECT_URL = "/discord";
+const DISCORD_REDIRECT_URL = "mňau-kodik12345.html";
 
     const MAX_MATCH_SECONDS = 120;
     const RESPAWN_MS = 3000;
