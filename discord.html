@@ -56,9 +56,9 @@
       </div>
 
       <div class="start-actions">
-        <button class="embed-btn start-btn-primary" id="btnStartGame" type="button">
-          <span>Spustit simulaci</span>
-        </button>
+       <button class="embed-btn start-btn-primary" id="btnStartGame" type="button" onclick="document.body.classList.remove('in-menu'); document.getElementById('startScreenOverlay').style.display='none'; if(typeof startSimulation==='function') startSimulation();">
+  <span>Spustit simulaci</span>
+</button>
         <button class="embed-btn secondary start-btn-guide" id="btnOpenGuide" type="button">
           <span>Jak hrát (Návod)</span>
         </button>
