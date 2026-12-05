@@ -1116,6 +1116,20 @@ function handleChoice(step, choice) {
   currentPhaseIdx++;
   const hasNext = currentPhaseIdx < SCENARIO.length;
 
+  const advanceToNextPhase = () => {
+    clearTimeout(nextPhaseTimeout);
+    if (hasNext) {
+      const nextAuthor = SCENARIO[currentPhaseIdx].author;
+      typingBar.innerHTML = `<div class="typing-dots"><span></span><span></span><span></span></div> <strong>${nextAuthor}</strong> píše zprávu...`;
+      nextPhaseTimeout = setTimeout(() => {
+        loadPhase(currentPhaseIdx, true);
+      }, 600);
+    } else {
+      typingBar.innerHTML = '';
+      finishGame(`Dokončil/a jsi všech ${SCENARIO.length} fází simulace!`);
+    }
+  };
+
   showStructuredFeedback({
     type: choice.quality,
     title: verdictTitles[choice.quality],
@@ -1123,19 +1137,20 @@ function handleChoice(step, choice) {
     reason: choice.reason,
     rule: choice.rule,
     ackLabel: hasNext ? 'Chápu, další zpráva →' : 'Chápu, zobrazit vyhodnocení →',
-    onAcknowledge: () => {
-      if (hasNext) {
-        const nextAuthor = SCENARIO[currentPhaseIdx].author;
-        typingBar.innerHTML = `<div class="typing-dots"><span></span><span></span><span></span></div> <strong>${nextAuthor}</strong> píše zprávu...`;
-        nextPhaseTimeout = setTimeout(() => {
-          loadPhase(currentPhaseIdx, true);
-        }, 700);
-      } else {
-        typingBar.innerHTML = '';
-        finishGame(`Dokončil/a jsi všech ${SCENARIO.length} fází simulace!`);
-      }
-    }
+    onAcknowledge: advanceToNextPhase
   });
+
+  choicesGrid.innerHTML = '';
+  const continueBtn = document.createElement('button');
+  continueBtn.className = 'choice-btn';
+  continueBtn.setAttribute('aria-keyshortcuts', '1');
+  continueBtn.innerHTML = `<span class="choice-key">[1]</span><span>${hasNext ? 'Pokračovat na další zprávu od ShadowKinga →' : 'Zobrazit závěrečné vyhodnocení →'}</span>`;
+  continueBtn.addEventListener('click', () => {
+    feedbackBanner.style.display = 'none';
+    pendingAcknowledge = null;
+    advanceToNextPhase();
+  });
+  choicesGrid.appendChild(continueBtn);
 }
 
 function switchChat(target) {
