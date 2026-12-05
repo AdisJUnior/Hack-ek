@@ -1,110 +1,189 @@
-/* 3. HLAVNI CHAT OKNO */
+/* =========================================================
+   3. HLAVNI CHAT OKNO — CLEAN NATIVE DISCORD / 2026 UI
+   ========================================================= */
 .chat-main {
   flex: 1;
-  background-color: var(--bg-primary);
+  background-color: #313338;
   display: flex;
   flex-direction: column;
   min-width: 0;
+  position: relative;
 }
 
+/* HORNI LISTA CHATU */
 .chat-header {
   height: 48px;
   padding: 0 16px;
-  border-bottom: 1px solid var(--border-subtle);
+  background-color: #313338;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 1px 0 rgba(4, 4, 5, 0.2), 0 1.5px 0 rgba(6, 6, 7, 0.05);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   flex-shrink: 0;
+  z-index: 5;
 }
 
 .chat-header-left {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 }
 
 .chat-title {
   font-weight: 700;
-  font-size: 16px;
-  color: #fff;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  color: #f2f3f5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .phase-tag {
   background: #232428;
-  border: 1px solid #3f424a;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   color: #b5bac1;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 4px;
+  letter-spacing: 0.02em;
+}
+
+/* TLACITKA V HORNIM HEADERU */
+.detective-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #2b2d31;
+  color: #dbdee1;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 5px 10px;
+  border-radius: 4px;
   font-size: 12px;
-  padding: 2px 9px;
-  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.detective-toggle-btn:hover {
+  background: #35373c;
+  color: #ffffff;
+}
+
+.detective-toggle-btn.active {
+  background: rgba(240, 178, 50, 0.14);
+  border-color: rgba(240, 178, 50, 0.55);
+  color: #f0b232;
 }
 
 .btn-block-user {
-  background: rgba(242, 63, 67, 0.16);
-  color: #ff6b6e;
-  border: 1px solid var(--red);
-  padding: 6px 12px;
-  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #da373c;
+  color: #ffffff;
+  border: none;
+  padding: 5px 11px;
+  border-radius: 4px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
-  transition: 0.15s;
+  transition: background-color 0.12s ease;
 }
 
 .btn-block-user:hover:not(:disabled) {
-  background: var(--red);
-  color: #fff;
+  background: #a12828;
 }
 
 .btn-block-user:disabled {
-  background: rgba(35, 165, 90, 0.18);
-  border-color: var(--green);
-  color: #6ee7b7;
+  background: #248046;
+  color: #ffffff;
+  opacity: 0.9;
   cursor: default;
 }
 
+/* LISTA PRO DETEKTIVNI REZIM */
+.detective-hint-bar {
+  background: #232428;
+  border-bottom: 1px solid rgba(240, 178, 50, 0.25);
+  color: #dbdee1;
+  padding: 7px 16px;
+  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.detective-hint-bar strong {
+  color: #f0b232;
+}
+
+/* OBLAST ZPRAV (NATIVNI DISCORD STREAM) */
 .messages-area {
   flex: 1;
   overflow-y: auto;
-  padding: 18px 20px;
+  padding: 16px 0 20px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 2px;
+  scroll-behavior: smooth;
+}
+
+.messages-area::-webkit-scrollbar {
+  width: 8px;
+}
+
+.messages-area::-webkit-scrollbar-track {
+  background: #2b2d31;
+}
+
+.messages-area::-webkit-scrollbar-thumb {
+  background: #1a1b1e;
+  border-radius: 4px;
 }
 
 .welcome-card {
-  border-bottom: 1px solid #3f4147;
-  padding-bottom: 14px;
-  margin-bottom: 6px;
+  margin: 8px 16px 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .welcome-card h2 {
-  font-size: 22px;
-  color: #fff;
-  margin: 8px 0 4px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #f2f3f5;
+  margin: 10px 0 4px;
 }
 
 .welcome-card p {
-  font-size: 13px;
-  color: var(--text-muted);
+  font-size: 13.5px;
+  color: #b5bac1;
   line-height: 1.45;
+  margin: 0;
 }
 
+/* JEDNOTLIVA ZPRAVA */
 .msg-row {
   display: flex;
-  gap: 14px;
-  padding: 4px 8px;
-  border-radius: 6px;
-  animation: fadeIn 0.25s ease;
+  gap: 16px;
+  padding: 6px 16px;
+  margin-top: 6px;
+  transition: background-color 0.08s ease;
+  animation: msgFadeIn 0.16s ease-out;
 }
 
 .msg-row:hover {
-  background: rgba(0, 0, 0, 0.12);
+  background-color: rgba(2, 2, 2, 0.06);
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
+@keyframes msgFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
@@ -117,58 +196,68 @@
   display: flex;
   align-items: baseline;
   gap: 8px;
-  margin-bottom: 3px;
+  margin-bottom: 2px;
 }
 
 .msg-author {
   font-weight: 600;
   font-size: 15px;
-  color: #fff;
+  color: #f2f3f5;
+  cursor: default;
 }
 
-.msg-author.predator { color: #ff8c8e; }
-.msg-author.player { color: #7aa2f7; }
+.msg-author.predator { color: #f23f43; }
+.msg-author.player { color: #949cf7; }
 .msg-author.accomplice { color: #f0b232; }
-.msg-author.friend { color: #57f287; }
+.msg-author.friend { color: #23a55a; }
 
 .bot-badge {
-  background: var(--blurple);
-  color: #fff;
+  background: #5865f2;
+  color: #ffffff;
   font-size: 10px;
   font-weight: 700;
-  padding: 1px 5px;
-  border-radius: 4px;
+  letter-spacing: 0.03em;
+  padding: 1px 4px;
+  border-radius: 3px;
+  vertical-align: middle;
 }
 
 .msg-time {
   font-size: 11px;
-  color: var(--text-muted);
+  color: #949ba4;
+  font-weight: 500;
 }
 
 .msg-text {
   font-size: 15px;
-  line-height: 1.5;
-  color: var(--text-normal);
+  line-height: 1.42;
+  color: #dbdee1;
   word-wrap: break-word;
 }
 
 /* INDIKATOR PSANI (TYPING) */
 .typing-bar {
-  padding: 4px 20px;
+  padding: 2px 16px 6px;
   font-size: 12px;
-  color: var(--text-muted);
-  height: 22px;
+  color: #b5bac1;
+  min-height: 22px;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   flex-shrink: 0;
+}
+
+.typing-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
 }
 
 .typing-dots span {
   display: inline-block;
   width: 5px;
   height: 5px;
-  background: var(--text-muted);
+  background: #dbdee1;
   border-radius: 50%;
   animation: blink 1.2s infinite both;
 }
@@ -177,85 +266,90 @@
 .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
 
 @keyframes blink {
-  0%, 80%, 100% { opacity: 0.2; }
+  0%, 80%, 100% { opacity: 0.25; }
   40% { opacity: 1; }
 }
 
-/* KLIKATELNE MANIPULACNI FRAZE */
-.red-flag-phrase {
-  border-bottom: 2px dashed rgba(240, 178, 50, 0.8);
-  background: rgba(240, 178, 50, 0.1);
-  padding: 1px 4px;
-  border-radius: 4px;
+/* DETEKTIVNI REZIM — KLIKATELNE USEKY TEXTU */
+.messages-area.detective-active .inspectable-chunk {
+  border-radius: 3px;
+  padding: 1px 2px;
   cursor: pointer;
-  transition: 0.15s;
+  transition: background-color 0.12s ease;
 }
 
-.red-flag-phrase:hover {
-  background: rgba(240, 178, 50, 0.28);
+.messages-area.detective-active .inspectable-chunk:hover {
+  background-color: rgba(240, 178, 50, 0.18);
+  outline: 1px dashed rgba(240, 178, 50, 0.5);
+}
+
+.inspectable-chunk.checked-benign {
+  opacity: 0.65;
 }
 
 .red-flag-phrase.spotted {
-  border-bottom: 2px solid var(--red);
   background: rgba(242, 63, 67, 0.18);
-  color: #fecaca;
+  border-bottom: 2px solid #f23f43;
+  color: #ffd6d7;
+  padding: 1px 3px;
+  border-radius: 2px;
 }
 
-/* PREHLEDNA KARTA ROZBORU MANIPULACE V CHATU */
+/* INLINE ROZBOR ODHALENE MANIPULACE */
 .inline-analysis-card {
-  margin-top: 10px;
-  background: #1a1b1f;
-  border: 1px solid #3c3f49;
-  border-left: 4px solid var(--yellow);
-  border-radius: 8px;
-  padding: 12px 14px;
+  margin-top: 8px;
+  background: #2b2d31;
+  border-left: 3px solid #f0b232;
+  border-radius: 4px;
+  padding: 10px 12px;
   font-size: 13px;
-  line-height: 1.5;
-  color: #f3f4f6;
-  animation: fadeIn 0.2s ease;
+  line-height: 1.45;
+  color: #dbdee1;
+  max-width: 560px;
 }
 
 .analysis-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   font-weight: 700;
-  color: #fcd34d;
-  font-size: 13px;
+  color: #f0b232;
+  font-size: 12.5px;
+  gap: 8px;
 }
 
 .analysis-badge {
-  background: rgba(35, 165, 90, 0.2);
-  color: #6ee7b7;
-  border: 1px solid rgba(35, 165, 90, 0.4);
-  padding: 1px 8px;
-  border-radius: 99px;
+  background: rgba(35, 165, 90, 0.15);
+  color: #57f287;
+  padding: 1px 7px;
+  border-radius: 3px;
   font-size: 11px;
+  font-weight: 700;
 }
 
 .analysis-body {
-  color: #e5e7eb;
+  color: #b5bac1;
 }
 
 /* DISCORD EMBEDS */
 .discord-embed {
   margin-top: 8px;
   background: #2b2d31;
-  border-left: 4px solid var(--blurple);
-  border-radius: 6px;
+  border-left: 4px solid #5865f2;
+  border-radius: 4px;
   padding: 12px 14px;
-  max-width: 430px;
+  max-width: 432px;
 }
 
 .discord-embed.danger {
-  border-left-color: var(--red);
+  border-left-color: #f23f43;
 }
 
 .embed-title {
   font-weight: 700;
   font-size: 14px;
-  color: #fff;
+  color: #f2f3f5;
   margin-bottom: 4px;
   display: flex;
   align-items: center;
@@ -264,110 +358,132 @@
 
 .embed-desc {
   font-size: 13px;
-  color: var(--text-muted);
+  color: #b5bac1;
   margin-bottom: 10px;
   line-height: 1.4;
 }
 
+.embed-desc code {
+  background: #1e1f22;
+  padding: 2px 5px;
+  border-radius: 3px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: #dbdee1;
+}
+
 .embed-btn {
-  background: var(--green);
-  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #248046;
+  color: #ffffff;
   border: none;
   padding: 7px 14px;
-  border-radius: 4px;
+  border-radius: 3px;
   font-weight: 600;
   font-size: 13px;
   cursor: pointer;
-  transition: 0.15s;
+  transition: background-color 0.12s ease;
 }
 
-.embed-btn:hover:not(:disabled) { filter: brightness(1.1); }
-.embed-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.embed-btn.secondary { background: #4e5058; }
+.embed-btn:hover:not(:disabled) {
+  background: #1a6334;
+}
+
+.embed-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.embed-btn.secondary {
+  background: #4e5058;
+}
+
+.embed-btn.secondary:hover:not(:disabled) {
+  background: #6d6f78;
+}
 
 /* VOICE MESSAGE PLAYER */
 .voice-box {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: #232428;
+  background: #2b2d31;
   padding: 8px 12px;
-  border-radius: 8px;
+  border-radius: 4px;
   margin-top: 6px;
-  max-width: 360px;
-  border: 1px solid #383a40;
+  max-width: 340px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .voice-play-btn {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
-  background: var(--blurple);
-  color: #fff;
+  background: #5865f2;
+  color: #ffffff;
   border: none;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  transition: background-color 0.12s ease;
+}
+
+.voice-play-btn:hover {
+  background: #4752c4;
 }
 
 .voice-bars {
   display: flex;
   align-items: center;
   gap: 3px;
-  height: 22px;
+  height: 20px;
   flex: 1;
 }
 
 .voice-bar {
-  width: 4px;
-  background: #6d727e;
+  width: 3px;
+  background: #80848e;
   border-radius: 2px;
 }
 
 .voice-box.playing .voice-bar {
-  background: var(--blurple);
-  animation: eq 0.5s infinite alternate;
+  background: #5865f2;
+  animation: eq 0.45s infinite alternate;
 }
 
 @keyframes eq {
-  from { height: 5px; }
-  to { height: 20px; }
+  from { height: 4px; }
+  to { height: 18px; }
 }
 
-/* PREHLEDNA STRUKTUROVANA KARTA ZPETNE VAZBY PO ODPOVEDI */
+/* KARTA ZPETNE VAZBY (SLEEK, BEZ AI BALASTU) */
 .feedback-banner {
-  margin: 8px 20px;
-  padding: 14px 16px;
-  border-radius: 10px;
-  font-size: 13.5px;
-  line-height: 1.55;
+  margin: 0 16px 10px;
+  padding: 12px 14px;
+  border-radius: 4px;
+  background: #1e1f22;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 13px;
+  line-height: 1.48;
   display: none;
-  animation: fadeIn 0.22s ease;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  animation: msgFadeIn 0.16s ease-out;
 }
 
 .feedback-banner.good {
-  background: #172a23;
-  border: 1px solid #23a55a;
-  border-left: 5px solid #23a55a;
-  color: #ecfdf5;
+  border-left: 4px solid #23a55a;
 }
 
 .feedback-banner.meh {
-  background: #2b2416;
-  border: 1px solid #f0b232;
-  border-left: 5px solid #f0b232;
-  color: #fffbeb;
+  border-left: 4px solid #f0b232;
 }
 
 .feedback-banner.bad {
-  background: #2d181a;
-  border: 1px solid #f23f43;
-  border-left: 5px solid #f23f43;
-  color: #fef2f2;
+  border-left: 4px solid #f23f43;
 }
 
 .fb-top {
@@ -375,89 +491,105 @@
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  margin-bottom: 8px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 6px;
 }
 
 .fb-title {
-  font-weight: 800;
-  font-size: 14px;
-  letter-spacing: 0.2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 13.5px;
 }
 
-.feedback-banner.good .fb-title { color: #4ade80; }
-.feedback-banner.meh .fb-title { color: #facc15; }
-.feedback-banner.bad .fb-title { color: #f87171; }
+.feedback-banner.good .fb-title { color: #57f287; }
+.feedback-banner.meh .fb-title { color: #f0b232; }
+.feedback-banner.bad .fb-title { color: #f23f43; }
 
 .fb-delta {
-  font-size: 12px;
-  font-weight: 800;
-  padding: 2px 9px;
-  border-radius: 99px;
-  background: rgba(0, 0, 0, 0.35);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: #2b2d31;
+  color: #dbdee1;
   white-space: nowrap;
 }
 
 .fb-reason {
   margin-bottom: 8px;
-  color: #f3f4f6;
+  color: #dbdee1;
 }
 
 .fb-rule {
-  background: rgba(0, 0, 0, 0.28);
-  padding: 7px 11px;
-  border-radius: 6px;
+  background: #2b2d31;
+  padding: 7px 10px;
+  border-radius: 4px;
   font-size: 12.5px;
-  color: #e2e8f0;
+  color: #b5bac1;
   display: flex;
   align-items: flex-start;
-  gap: 6px;
+  gap: 7px;
 }
 
-/* ODPOVEDNI TLACITKA DOLE + COOLDOWN BAR */
+.fb-rule strong {
+  color: #f2f3f5;
+}
+
+/* SPODNI PANEL ODPOVEDI (DISCORD QUICK-ACTION BAR) */
 .choices-panel {
-  background: #2b2d31;
-  border-top: 1px solid #1f2023;
-  padding: 12px 18px 16px;
+  background: #313338;
+  padding: 0 16px 16px;
   flex-shrink: 0;
   position: relative;
 }
 
 .cooldown-bar-wrap {
-  height: 3px;
-  background: #1e1f22;
-  width: 100%;
-  position: absolute;
-  top: 0;
-  left: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.06);
+  width: calc(100% - 32px);
+  margin: 0 auto 10px;
+  border-radius: 2px;
   overflow: hidden;
 }
 
 .cooldown-bar-fill {
   height: 100%;
   width: 0%;
-  background: var(--blurple);
+  background: #5865f2;
+  transition: width 0.1s linear;
 }
 
 .choices-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 12px;
-  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #949ba4;
   margin-bottom: 8px;
   gap: 8px;
 }
 
+#choicesPromptText {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .cooldown-pill {
-  background: #1e1f22;
-  color: #fcd34d;
-  border: 1px solid #454954;
-  padding: 2px 8px;
-  border-radius: 99px;
+  background: #232428;
+  color: #f0b232;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 2px 7px;
+  border-radius: 3px;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
   display: none;
   white-space: nowrap;
 }
@@ -465,55 +597,63 @@
 .choices-grid {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
+  background: #2b2d31;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .choice-btn {
-  background: var(--bg-input);
-  border: 1px solid #484b53;
-  color: var(--text-header);
-  padding: 10px 14px;
-  border-radius: 8px;
+  background: #383a40;
+  border: 1px solid transparent;
+  color: #f2f3f5;
+  padding: 9px 12px;
+  border-radius: 4px;
   text-align: left;
-  font-size: 14px;
+  font-size: 13.5px;
+  line-height: 1.38;
   cursor: pointer;
-  transition: 0.15s;
+  transition: background-color 0.1s ease, border-color 0.1s ease;
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
 .choice-btn:hover:not(:disabled) {
-  background: #43464e;
-  border-color: var(--blurple);
-  transform: translateX(3px);
+  background: #404249;
+  border-color: rgba(88, 101, 242, 0.65);
+}
+
+.choice-btn:active:not(:disabled) {
+  background: #4752c4;
 }
 
 .choice-btn:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
   cursor: not-allowed;
-  transform: none;
 }
 
+/* KEYCAP STYL KLAVESOVE ZKRATKY */
 .choice-key {
-  background: #232428;
+  background: #1e1f22;
   color: #b5bac1;
+  border-bottom: 2px solid #111214;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 11px;
   font-weight: 700;
-  padding: 3px 7px;
-  border-radius: 4px;
+  padding: 2px 6px;
+  border-radius: 3px;
   flex-shrink: 0;
 }
 
 .finished-banner {
-  background: #1e1f22;
-  border: 1px solid #3f424a;
-  border-radius: 8px;
-  padding: 12px 14px;
+  background: #232428;
+  border-radius: 4px;
+  padding: 10px 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
 }
-
