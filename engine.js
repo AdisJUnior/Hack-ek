@@ -1,6 +1,8 @@
 // =========================================================
 // 4. RENDERING & STRUKTUROVANA ZPETNA VAZBA
 // =========================================================
+let pendingAcknowledge = null;
+
 function updateSafetyUI(delta = 0) {
   safetyScore = Math.max(0, Math.min(100, safetyScore + delta));
   const bar = document.getElementById('safetyBar');
@@ -622,7 +624,8 @@ function renderMessages() {
               title: `${uiIcon('checkCircle')}Záchrana na poslední chvíli!`,
               delta: 5,
               reason: 'Všiml/a sis podezřelé adresy „discorcl-nitro-gift.com“ bez HTTPS a stránku jsi zavřel/a dřív, než jsi zadal/a heslo.',
-              rule: 'I když na podezřelý odkaz omylem klikneš, nikdy na cizím webu nezadávej své přihlašovací údaje.'
+              rule: 'I když na podezřelý odkaz omylem klikneš, nikdy na cizím webu nezadávej své přihlašovací údaje.',
+              ackLabel: pendingAcknowledge ? 'Chápu, další zpráva →' : 'Chápu'
             });
           },
           () => {
@@ -638,7 +641,8 @@ function renderMessages() {
               title: `${uiIcon('alertTriangle')}Účet kompromitován — Phishing!`,
               delta: -15,
               reason: 'Přihlásil/a ses na falešné doméně „discorcl“ (místo discord). Útočník teď má tvůj účet i seznam přátel.',
-              rule: 'Vždy kontroluj přesný název domény v adresním řádku a nepřihlašuj se na weby z cizích DM.'
+              rule: 'Vždy kontroluj přesný název domény v adresním řádku a nepřihlašuj se na weby z cizích DM.',
+              ackLabel: pendingAcknowledge ? 'Chápu, další zpráva →' : 'Chápu'
             });
           }
         );
@@ -702,6 +706,11 @@ function updateMobileUnreadIndicator() {
 }
 
 function showStructuredFeedback({ type, title, delta = 0, reason, rule, onAcknowledge = null, ackLabel = 'Chápu, pokračovat →' }) {
+  if (typeof onAcknowledge === 'function') {
+    pendingAcknowledge = onAcknowledge;
+  }
+  const activeAck = pendingAcknowledge;
+
   feedbackBanner.className = 'feedback-banner ' + type;
   const deltaStr = delta > 0 ? `+${delta} % bezpečí` : delta < 0 ? `${delta} % bezpečí` : '0 %';
 
@@ -713,7 +722,7 @@ function showStructuredFeedback({ type, title, delta = 0, reason, rule, onAcknow
     <div class="fb-reason">${reason}</div>
     ${rule ? `<div class="fb-rule">${uiIcon('lightbulb')}<span><strong>Zlaté pravidlo:</strong> ${rule}</span></div>` : ''}
     <div style="margin-top:10px; display:flex; justify-content:flex-end;">
-      <button type="button" class="embed-btn" id="btnFeedbackAck">${onAcknowledge ? ackLabel : 'Chápu'}</button>
+      <button type="button" class="embed-btn" id="btnFeedbackAck">${activeAck ? ackLabel : 'Chápu'}</button>
     </div>
   `;
   feedbackBanner.style.display = 'block';
@@ -722,8 +731,9 @@ function showStructuredFeedback({ type, title, delta = 0, reason, rule, onAcknow
   if (ackBtn) {
     ackBtn.addEventListener('click', () => {
       feedbackBanner.style.display = 'none';
-      if (typeof onAcknowledge === 'function') {
-        onAcknowledge();
+      if (typeof activeAck === 'function') {
+        pendingAcknowledge = null;
+        activeAck();
       }
     });
   }
@@ -736,6 +746,7 @@ function loadPhase(idx, withCooldown = true) {
     return;
   }
 
+  pendingAcknowledge = null;
   isSubmittingChoice = false;
   typingBar.innerHTML = '';
 
