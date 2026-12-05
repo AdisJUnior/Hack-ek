@@ -1,4 +1,4 @@
-const DISCORD_REDIRECT_URL = "mňau-kodik12345.html";
+const DISCORD_REDIRECT_URL = "discord.html";
 
     const MAX_MATCH_SECONDS = 120;
     const RESPAWN_MS = 3000;
@@ -31,7 +31,6 @@ const DISCORD_REDIRECT_URL = "mňau-kodik12345.html";
       stoneBlock: { "1": "#69758c", "2": "#8d99ae", "3": "#434c5e" },
       chest: { "1": "#9e622b", "2": "#bf7e3b", "3": "#4f2e12", "4": "#ffd166" }
     };
-
     const SKYWARS_ISLANDS = [
       { x: 16,  y: 192, w: 96,  h: 32, kind: "spawn" },
       { x: 144, y: 176, w: 32,  h: 32, kind: "step" },
