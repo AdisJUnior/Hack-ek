@@ -3,6 +3,64 @@
 // =========================================================
 let pendingAcknowledge = null;
 
+function playDiscordPing() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
+    osc.frequency.setValueAtTime(880, ctx.currentTime + 0.08); // A5
+    gain.gain.setValueAtTime(0.06, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.28);
+  } catch (e) {}
+}
+
+function showSideChatNotification(chatKey, senderName, previewText) {
+  playDiscordPing();
+  const existing = document.getElementById('sideChatToast');
+  if (existing) existing.remove();
+
+  const toast = document.createElement('div');
+  toast.id = 'sideChatToast';
+  toast.style.cssText = `
+    position: fixed;
+    top: 64px;
+    right: 20px;
+    z-index: 9999;
+    background: #2b2d31;
+    border: 2px solid #f0b232;
+    border-radius: 10px;
+    padding: 12px 14px;
+    max-width: 340px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.55);
+    color: #f2f3f5;
+    font-size: 13px;
+    animation: fadeIn 0.2s ease;
+  `;
+  toast.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+      <strong style="color:#f0b232;">💬 Nová zpráva: ${senderName}</strong>
+      <button type="button" id="closeSideToast" style="background:none; border:none; color:#949ba4; cursor:pointer; font-size:15px;">✕</button>
+    </div>
+    <div style="color:#dbdee1; font-size:12.5px; margin-bottom:10px; line-height:1.35;">„${previewText}“</div>
+    <div style="display:flex; justify-content:flex-end;">
+      <button type="button" class="embed-btn" id="openSideToastBtn">Otevřít chat a poradit →</button>
+    </div>
+  `;
+  document.body.appendChild(toast);
+
+  document.getElementById('closeSideToast').onclick = () => toast.remove();
+  document.getElementById('openSideToastBtn').onclick = () => {
+    toast.remove();
+    switchChat(chatKey);
+  };
+}
+
 function updateSafetyUI(delta = 0) {
   safetyScore = Math.max(0, Math.min(100, safetyScore + delta));
   const bar = document.getElementById('safetyBar');
@@ -774,48 +832,79 @@ function loadPhase(idx, withCooldown = true) {
     embedType: step.embedType || null
   });
 
+  // Prubezne zpravy od spolužáku a komunity (neblokují hlavní děj!)
+  if (step.phase === 2) {
+    chatHistories.kuba.push({
+      author: "Kuba_CZ",
+      type: "friend",
+      time: "Dnes 15:11",
+      text: "Jo a bacha na serveru dneska pořád spamuje nějakej ShadowKing, rozdává prej zadarmo legendární meče na Discordu. Přijde mi to dost divný."
+    });
+    document.getElementById('kubaUnread').style.display = 'inline-block';
+    playDiscordPing();
+  }
+
   if (step.phase === 4 && !terrariaRead) {
     document.getElementById('srvTerrariaBadge').style.display = 'flex';
+    chatHistories.terraria.push({
+      author: "Admin_Petr [MOD]",
+      type: "friend",
+      time: "Právě teď",
+      text: "🚨 NOVÉ HLÁŠENÍ: Uživatel ShadowKing byl právě zabanován na našem herním serveru za obtěžování mladších hráčů. Okamžitě si ho zablokujte i na Discordu!"
+    });
+    playDiscordPing();
   }
+
   if (step.phase === 6 && terkaStep === 0) {
     terkaStep = 1;
+    const terkaMsg = "Hele, napsal mi nějakej ShadowKing z Terrarie odkaz na soutěž o 2 000 Robuxů a Nitro. Chce po mně přihlášení a píše, že když zadám i tvůj účet jako doporučení, dostanem bonus oba. Mám tam vyplnit náš login?";
     document.getElementById('terkaUnread').style.display = 'inline-block';
     chatHistories.terka.push({
       author: "Terka2011",
       type: "friend",
       time: "Právě teď",
-      text: "Hele, napsal mi nějakej ShadowKing z Terrarie odkaz na soutěž o 2 000 Robuxů a Nitro. Chce po mně přihlášení a píše, že když zadám i tvůj účet jako doporučení, dostanem bonus oba. Mám tam vyplnit náš login?"
+      text: terkaMsg
     });
+    showSideChatNotification('terka', 'Terka2011', terkaMsg);
   }
+
   if (step.phase === 8 && kubaStep === 0) {
     kubaStep = 1;
+    const kubaMsg = "Brácho poraď rychle! Napsal mi nějakej týpek ze hry, že mi pošle 1 000 Kč na Steam, ale chce moje číslo a fotku z pokoje. Mám mu to poslat?";
     document.getElementById('kubaUnread').style.display = 'inline-block';
     chatHistories.kuba.push({
       author: "Kuba_CZ",
       type: "friend",
       time: "Právě teď",
-      text: "Brácho poraď rychle! Napsal mi nějakej týpek ze hry, že mi pošle 1 000 Kč na Steam, ale chce moje číslo a fotku z pokoje. Mám mu to poslat?"
+      text: kubaMsg
     });
+    showSideChatNotification('kuba', 'Kuba_CZ', kubaMsg);
   }
+
+  if (step.triggerFriendHelp && kubaStep < 3) {
+    kubaStep = 3;
+    const kubaMsg2 = "Hele, ShadowKing mi teď napsal z jinýho účtu a vyhrožuje, že když mu nepošlu aspoň tvoje příjmení a třídu, tak mě nahlásí a zabanuje mi účet v Terrarii. Mám mu napsat aspoň třídu, ať dá pokoj?";
+    document.getElementById('kubaUnread').style.display = 'inline-block';
+    chatHistories.kuba.push({
+      author: "Kuba_CZ",
+      type: "friend",
+      time: "Právě teď",
+      text: kubaMsg2
+    });
+    showSideChatNotification('kuba', 'Kuba_CZ', kubaMsg2);
+  }
+
   if (step.phase === 11 && terkaStep < 3) {
     terkaStep = 3;
+    const terkaMsg2 = "Jsem úplně vyřízená 😭 Poslala jsem mu včera jen obyčejnou fotku ze školního hřiště a teď mi píše, že ví, na jakou školu chodím, ať mu pošlu další fotku, nebo to řekne našim. Mám si hned smazat celej Discord účet, aby mě nenašel?";
     document.getElementById('terkaUnread').style.display = 'inline-block';
     chatHistories.terka.push({
       author: "Terka2011",
       type: "friend",
       time: "Právě teď",
-      text: "Jsem úplně vyřízená 😭 Poslala jsem mu včera jen obyčejnou fotku ze školního hřiště a teď mi píše, že ví, na jakou školu chodím, ať mu pošlu další fotku, nebo to řekne našim. Mám si hned smazat celej Discord účet, aby mě nenašel?"
+      text: terkaMsg2
     });
-  }
-  if (step.triggerFriendHelp && kubaStep < 3) {
-    kubaStep = 3;
-    document.getElementById('kubaUnread').style.display = 'inline-block';
-    chatHistories.kuba.push({
-      author: "Kuba_CZ",
-      type: "friend",
-      time: "Právě teď",
-      text: "Hele, ShadowKing mi teď napsal z jinýho účtu a vyhrožuje, že když mu nepošlu aspoň tvoje příjmení a třídu, tak mě nahlásí a zabanuje mi účet v Terrarii. Mám mu napsat aspoň třídu, ať dá pokoj?"
-    });
+    showSideChatNotification('terka', 'Terka2011', terkaMsg2);
   }
 
   updateMobileUnreadIndicator();
