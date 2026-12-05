@@ -143,7 +143,7 @@ function normalizeRun(input, previous) {
 
   const phaseAnswers = {};
   if (input.phaseAnswers && typeof input.phaseAnswers === 'object' && !Array.isArray(input.phaseAnswers)) {
-    for (let phase = 1; phase <= 12; phase++) {
+    for (let phase = 1; phase <= 17; phase++) {
       const answer = input.phaseAnswers[phase];
       if (!answer || !['good', 'meh', 'bad'].includes(answer.quality)) continue;
       const choiceText = cleanString(answer.choiceText, 500);
@@ -211,35 +211,35 @@ const PUBLIC_ROOT_FILES = new Set([
   '/index.html',
   '/discord.html',
   '/admin.html',
-  '/styles.css',
   '/admin.css',
   '/admin.js',
   '/base.css',
+  '/layout.css',
   '/chat.css',
   '/dashboard.css',
   '/future.css',
-  '/layout.css',
+  '/reporting.js',
+  '/scenario.js',
+  '/state.js',
+  '/engine.js',
+  '/events.js',
+  '/shadowking.png',
+  '/styles.css',
   '/bed.js',
   '/chest.js',
   '/compass.js',
   '/constants.js',
   '/dirtBlock.js',
-  '/engine.js',
   '/entities.js',
-  '/events.js',
   '/grassBlock.js',
   '/images.js',
   '/render.js',
-  '/reporting.js',
-  '/scenario.js',
   '/shears.js',
-  '/state.js',
   '/stoneBlock.js',
   '/sword.js',
   '/ui.js',
   '/wool.js',
-  '/world.js',
-  '/shadowking.png'
+  '/world.js'
 ]);
 
 function serveStatic(request, response, pathname) {
