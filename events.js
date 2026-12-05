@@ -28,7 +28,7 @@ document.getElementById('btnBlockPredator').addEventListener('click', () => {
   addBadge('Rychlý blokátor');
   updateSafetyUI(10);
   logClassEvent(`Zablokoval a nahlásil predátora ve fázi ${Math.min(currentPhaseIdx + 1, SCENARIO.length)}!`, 'ok');
-  finishGame(`Včas jsi zablokoval/a a nahlásil/a útočníka ve fázi ${Math.min(currentPhaseIdx + 1, SCENARIO.length)} z 12!`);
+  finishGame(`Včas jsi zablokoval/a a nahlásil/a útočníka ve fázi ${Math.min(currentPhaseIdx + 1, SCENARIO.length)} z ${SCENARIO.length}!`);
 });
 
 document.getElementById('btnToggleDetective').addEventListener('click', () => {
@@ -89,7 +89,6 @@ document.getElementById('btnPlayAgain').addEventListener('click', () => {
   location.reload();
 });
 
-// Přepínače na závěrečném Kyber-průkazu (Certifikát vs. Spis oběti vs. Co kdyby)
 document.getElementById('tabCertView').addEventListener('click', () => setEndModalTab('cert'));
 document.getElementById('tabDossierView').addEventListener('click', () => setEndModalTab('dossier'));
 document.getElementById('tabWhatIfView').addEventListener('click', () => setEndModalTab('whatif'));
@@ -99,7 +98,20 @@ document.getElementById('certNameInput').addEventListener('input', () => {
   }
 });
 
-// Úvodní menu a návod
+function setMobilePane(pane) {
+  const app = document.getElementById('studentApp');
+  if (!app) return;
+  app.dataset.mobilePane = pane;
+  document.querySelectorAll('[data-mobile-pane]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mobilePane === pane);
+  });
+}
+
+document.querySelectorAll('[data-mobile-pane]').forEach(btn => {
+  btn.addEventListener('click', () => setMobilePane(btn.dataset.mobilePane));
+});
+setMobilePane('chat');
+
 function startSimulation() {
   if (gameStarted) return;
   gameStarted = true;
