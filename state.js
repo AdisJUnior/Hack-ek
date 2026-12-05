@@ -16,6 +16,9 @@ let terrariaRead = false;
 let privacySaved = false;
 let detectiveMode = false;
 
+let kubaStep = 0;
+let terkaStep = 0;
+
 const READ_COOLDOWN_MS = 3000;
 let isLockedByCooldown = false;
 let isSubmittingChoice = false;
@@ -119,7 +122,7 @@ const chatHistories = {
       author: "Kuba_CZ",
       type: "friend",
       time: "14:12",
-      text: "Čau, jdeš večer na Terrarii? Našel jsem mega dobrej seed."
+      text: "Čau, jdeš večer na Terrarii? Našel jsem mega dobrej seed s podzemním chrámem."
     }
   ],
   terka: [
@@ -127,7 +130,7 @@ const chatHistories = {
       author: "Terka2011",
       type: "friend",
       time: "13:40",
-      text: "Ahoj, nemáš prosím zápisky z přírodopisu?"
+      text: "Ahoj, nemáš prosím zápisky z přírodopisu? Zítra píšem tu písemku."
     }
   ],
   terraria: [
