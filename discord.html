@@ -151,7 +151,7 @@
   </div>
 
   <!-- HLAVNI APLIKACE (ZAKOVSKY REZIM) -->
-  <div class="app-container" id="studentApp">
+  <div class="app-container" id="studentApp" data-mobile-pane="chat">
 
     <!-- 1. SERVER RAIL -->
     <div class="servers-rail">
@@ -233,7 +233,7 @@
         <div class="chat-header-left">
           <span style="font-size:18px; color:#949ba4;">@</span>
           <span class="chat-title" id="activeChatTitle">ShadowKing</span>
-          <span class="phase-tag" id="phaseIndicator">Fáze 1 / 12</span>
+          <span class="phase-tag" id="phaseIndicator">Fáze 1 / 17</span>
         </div>
 
         <div class="chat-actions" style="display:flex; align-items:center; gap:8px;">
@@ -304,6 +304,20 @@
         </ul>
       </div>
     </div>
+
+    <!-- MOBILNI SPODNI PREPINAC PANELU -->
+    <nav class="mobile-bottom-nav" aria-label="Mobilní navigace">
+      <button type="button" class="mobile-nav-btn" data-mobile-pane="channels">
+        <span>💬 Chaty</span>
+        <span class="mobile-nav-badge" id="mobileUnreadTotal" style="display:none;">!</span>
+      </button>
+      <button type="button" class="mobile-nav-btn active" data-mobile-pane="chat">
+        <span>📨 Konverzace</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" data-mobile-pane="profile">
+        <span>🛡️ Profil &amp; Stopy</span>
+      </button>
+    </nav>
   </div>
 
   <!-- MODAL: OSINT ANALYZA FOTKY -->
@@ -376,7 +390,6 @@
         <button class="modal-close no-print" data-close="endModal">✕</button>
       </div>
 
-      <!-- PREPINAC POHLEDU (3 ZALOZKY) -->
       <div class="end-view-tabs three-tabs no-print" role="tablist" aria-label="Přepínač zobrazení výsledku">
         <button class="end-tab-btn active" id="tabCertView" type="button" role="tab" aria-selected="true">
           <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/></svg>
@@ -392,7 +405,6 @@
         </button>
       </div>
 
-      <!-- POHLED 1: CERTIFIKAT -->
       <div id="certPanelView">
         <div class="cert-card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -414,12 +426,10 @@
         </div>
       </div>
 
-      <!-- POHLED 2: SPIS OBETI (OCIMA UTOCNIKA) -->
       <div id="dossierPanelView" style="display:none;">
         <div class="attacker-dossier" id="attackerDossierBox"></div>
       </div>
 
-      <!-- POHLED 3: SIMULATOR CO KDYBY (VSECHNY NEVYBRANE ODPOVEDI) -->
       <div id="whatIfPanelView" style="display:none;">
         <div class="whatif-container" id="whatIfSimulatorBox"></div>
       </div>
