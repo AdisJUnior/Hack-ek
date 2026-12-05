@@ -1093,3 +1093,126 @@ button:focus-visible, a:focus-visible, .dm-item:focus-visible, .server-icon:focu
     transition-duration: .01ms !important;
   }
 }
+/* =========================================================
+   MOBILNI ZOBRAZENI DISCORDU (1 PANEL NA SIRKU DISPLEJE)
+   ========================================================= */
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 920px) {
+  body {
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .app-container {
+    height: calc(100dvh - 58px);
+    min-height: 0;
+    flex-direction: column;
+    padding-bottom: calc(54px + env(safe-area-inset-bottom));
+  }
+  .servers-rail {
+    display: none;
+  }
+  .channels-sidebar,
+  .chat-main,
+  .profile-sidebar {
+    display: none !important;
+    width: 100% !important;
+    height: 100% !important;
+    flex: 1 1 auto;
+    border: 0 !important;
+  }
+  .app-container[data-mobile-pane="channels"] .channels-sidebar {
+    display: flex !important;
+    flex-direction: column;
+  }
+  .app-container[data-mobile-pane="channels"] .sidebar-header,
+  .app-container[data-mobile-pane="channels"] .dm-section-title {
+    display: flex !important;
+  }
+  .app-container[data-mobile-pane="channels"] .dm-list {
+    flex-direction: column !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: 10px !important;
+  }
+  .app-container[data-mobile-pane="channels"] .dm-item {
+    width: 100%;
+    min-width: 0;
+  }
+  .app-container[data-mobile-pane="channels"] .dm-sub {
+    display: block !important;
+  }
+  .app-container[data-mobile-pane="channels"] .user-panel {
+    position: static !important;
+    width: 100% !important;
+    height: 54px !important;
+    padding: 0 12px !important;
+    justify-content: space-between !important;
+    background: #232428 !important;
+    border-top: 1px solid #1b1c1f !important;
+  }
+  .app-container[data-mobile-pane="channels"] .user-panel-left {
+    display: flex !important;
+  }
+  .app-container[data-mobile-pane="chat"] .chat-main {
+    display: flex !important;
+    flex-direction: column;
+  }
+  .app-container[data-mobile-pane="profile"] .profile-sidebar {
+    display: flex !important;
+    flex-direction: column;
+    overflow-y: auto !important;
+    padding-top: 16px;
+  }
+  .mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: #18191c;
+    border-top: 1px solid #35373c;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+  .mobile-nav-btn {
+    background: #2b2d31;
+    border: 1px solid #3f4147;
+    color: #b5bac1;
+    border-radius: 8px;
+    padding: 9px 6px;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .mobile-nav-btn.active {
+    background: #5865f2;
+    border-color: #5865f2;
+    color: #fff;
+  }
+  .mobile-nav-badge {
+    background: #f23f43;
+    color: #fff;
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 99px;
+  }
+  .feedback-banner {
+    margin: 6px 10px;
+    padding: 10px 12px;
+    max-height: 36dvh;
+    overflow-y: auto;
+  }
+  .choice-btn {
+    min-height: 46px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+  }
+}
