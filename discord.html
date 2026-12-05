@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>KyberŠtít — digitální bezpečí v praxi</title>
-  <link rel="stylesheet" href="base.css" />
-  <link rel="stylesheet" href="layout.css" />
-  <link rel="stylesheet" href="chat.css" />
-  <link rel="stylesheet" href="dashboard.css" />
-  <link rel="stylesheet" href="future.css" />
+  <link rel="stylesheet" href="base.css?v=2" />
+  <link rel="stylesheet" href="layout.css?v=2" />
+  <link rel="stylesheet" href="chat.css?v=2" />
+  <link rel="stylesheet" href="dashboard.css?v=2" />
+  <link rel="stylesheet" href="future.css?v=2" />
 </head>
 <body class="in-menu">
 
@@ -56,9 +56,9 @@
       </div>
 
       <div class="start-actions">
-       <button class="embed-btn start-btn-primary" id="btnStartGame" type="button" onclick="document.body.classList.remove('in-menu'); document.getElementById('startScreenOverlay').style.display='none'; if(typeof startSimulation==='function') startSimulation();">
-  <span>Spustit simulaci</span>
-</button>
+        <button class="embed-btn start-btn-primary" id="btnStartGame" type="button">
+          <span>Spustit simulaci</span>
+        </button>
         <button class="embed-btn secondary start-btn-guide" id="btnOpenGuide" type="button">
           <span>Jak hrát (Návod)</span>
         </button>
@@ -478,9 +478,77 @@
     </div>
   </div>
 
-<link rel="stylesheet" href="base.css?v=2" />
-  <link rel="stylesheet" href="layout.css?v=2" />
-  <link rel="stylesheet" href="chat.css?v=2" />
-  <link rel="stylesheet" href="dashboard.css?v=2" />
-  <link rel="stylesheet" href="future.css?v=2" />
+  <script>
+    window.uiIcon = window.uiIcon || function (name, cls = 'ui-icon') {
+      const icons = {
+        checkCircle: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+        alertTriangle: '<path d="m10.3 3.9-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3.1l-8-14a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+        shieldAlert: '<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
+        shield: '<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/>',
+        search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+        lightbulb: '<path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.1 14a7 7 0 1 0-6.2 0c.5.3.8.8.9 1.4l.2 1.6h4l.2-1.6c.1-.6.4-1.1.9-1.4Z"/>',
+        award: '<circle cx="12" cy="8" r="6"/><path d="M15.5 13.5 17 22l-5-3-5 3 1.5-8.5"/>'
+      };
+      return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${icons[name] || ''}</svg>`;
+    };
+
+    window.isActionOnCooldown = window.isActionOnCooldown || function () {
+      return Boolean(window.isLockedByCooldown);
+    };
+
+    window.startChoiceCooldown = window.startChoiceCooldown || function (ms) {
+      clearInterval(window.cooldownInterval);
+      const badge = document.getElementById('cooldownBadge');
+      const fill = document.getElementById('cooldownBarFill');
+      const buttons = document.querySelectorAll('#choicesGrid .choice-btn');
+      if (!ms || ms <= 0) {
+        window.isLockedByCooldown = false;
+        buttons.forEach(b => (b.disabled = false));
+        if (badge) badge.style.display = 'none';
+        if (fill) fill.style.width = '0%';
+        return;
+      }
+      window.isLockedByCooldown = true;
+      buttons.forEach(b => (b.disabled = true));
+      const start = Date.now();
+      if (badge) badge.style.display = 'inline-block';
+
+      window.cooldownInterval = setInterval(() => {
+        const elapsed = Date.now() - start;
+        const left = Math.max(0, ms - elapsed);
+        const pct = Math.min(100, (elapsed / ms) * 100);
+        if (fill) fill.style.width = pct + '%';
+        if (badge) badge.textContent = `Přečti si zprávu (${Math.ceil(left / 1000)}s)`;
+
+        if (left <= 0) {
+          clearInterval(window.cooldownInterval);
+          window.isLockedByCooldown = false;
+          buttons.forEach(b => (b.disabled = false));
+          if (badge) badge.style.display = 'none';
+          if (fill) fill.style.width = '0%';
+        }
+      }, 100);
+    };
+
+    window.renderFinishedControls = window.renderFinishedControls || function () {
+      const grid = document.getElementById('choicesGrid');
+      if (!grid) return;
+      grid.innerHTML = `
+        <div class="finished-banner">
+          <span><strong>Simulace je u konce.</strong> Můžeš si otevřít Kyber-průkaz nebo hrát znovu.</span>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="embed-btn secondary" onclick="document.getElementById('endModal').classList.add('open')">Otevřít vyhodnocení</button>
+            <button type="button" class="embed-btn" onclick="location.reload()">Hrát znovu</button>
+          </div>
+        </div>
+      `;
+    };
+  </script>
+
+  <script src="reporting.js"></script>
+  <script src="scenario.js"></script>
+  <script src="state.js"></script>
+  <script src="engine.js"></script>
+  <script src="events.js"></script>
+</body>
 </html>
