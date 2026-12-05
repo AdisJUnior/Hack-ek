@@ -2,6 +2,8 @@
 // 4. RENDERING & STRUKTUROVANA ZPETNA VAZBA
 // =========================================================
 let pendingAcknowledge = null;
+let kubaStep = 0;
+let terkaStep = 0;
 
 function updateSafetyUI(delta = 0) {
   safetyScore = Math.max(0, Math.min(100, safetyScore + delta));
@@ -1285,6 +1287,9 @@ function finishGame(reasonText) {
       certBadges.appendChild(s);
     });
   }
+
+  document.getElementById('endModal').classList.add('open');
+}
 
   document.getElementById('endModal').classList.add('open');
 }
