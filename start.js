@@ -208,32 +208,45 @@ function getLoginAttempt(ip) {
 }
 
 const PUBLIC_ROOT_FILES = new Set([
-  '/Terraria prototyp 6.html',
-  '/mňau-kodik12345.html',
+  '/index.html',
+  '/discord.html',
   '/admin.html',
   '/styles.css',
+  '/admin.css',
+  '/admin.js',
+  '/base.css',
+  '/chat.css',
+  '/dashboard.css',
+  '/future.css',
+  '/layout.css',
   '/bed.js',
   '/chest.js',
   '/compass.js',
   '/constants.js',
   '/dirtBlock.js',
+  '/engine.js',
   '/entities.js',
+  '/events.js',
   '/grassBlock.js',
   '/images.js',
   '/render.js',
+  '/reporting.js',
+  '/scenario.js',
   '/shears.js',
+  '/state.js',
   '/stoneBlock.js',
   '/sword.js',
   '/ui.js',
   '/wool.js',
-  '/world.js'
+  '/world.js',
+  '/shadowking.png'
 ]);
 
 function serveStatic(request, response, pathname) {
   const requestedPath = pathname === '/'
-    ? '/Terraria prototyp 6.html'
+    ? '/index.html'
     : pathname === '/discord'
-      ? '/mňau-kodik12345.html'
+      ? '/discord.html'
       : pathname === '/admin'
         ? '/admin.html'
         : pathname;
