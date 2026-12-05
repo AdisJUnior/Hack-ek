@@ -48,7 +48,7 @@ function makeElement(tag, className, text) {
 function renderChart(runs) {
   const chart = document.getElementById('phaseChart');
   chart.replaceChildren();
-  for (let phase = 1; phase <= 12; phase++) {
+  for (let phase = 1; phase <= 17; phase++) {
     const answers = runs.map(run => run.phaseAnswers?.[phase]).filter(Boolean);
     const safe = answers.filter(answer => answer.quality === 'good').length;
     const risk = answers.length - safe;
@@ -71,7 +71,7 @@ function renderChart(runs) {
 
 function renderAnswers(run) {
   const list = makeElement('div', 'answer-list');
-  for (let phase = 1; phase <= 12; phase++) {
+  for (let phase = 1; phase <= 17; phase++) {
     const answer = run.phaseAnswers?.[phase];
     if (!answer) continue;
     const entry = makeElement('div', 'answer-entry');
@@ -124,7 +124,7 @@ function renderRuns(runs) {
     );
     const score = makeElement('td');
     score.appendChild(makeElement('span', 'score', `${run.safety}%`));
-    const progress = makeElement('td', '', `${answersCount} / 12 fází`);
+    const progress = makeElement('td', '', `${answersCount} / 17 fází`);
     const phishing = makeElement('td');
     phishing.appendChild(makeElement('span', `pill${run.clickedPhishing ? ' risk' : ''}`, run.clickedPhishing ? 'Otevřel' : 'Neotevřel'));
     const status = makeElement('td');
