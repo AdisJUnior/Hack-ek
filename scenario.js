@@ -15,7 +15,7 @@ const SCENARIO = [
       {
         quality: "good",
         text: "Díky! Věk ani město na netu nepíšu, ale můžeme dát toho bosse v Terrarii.",
-        botReply: "Jasný, respektuju to, v klidu 👍",
+        botReply: "Jasný, respektuju to, v klidu 👍 Bosse můžeme dát určitě.",
         reason: "Neprozradil/a jsi mu, kolik ti je ani kde bydlíš. Podle těchto údajů by tě mohl najít i mimo hru.",
         rule: "Cizím lidem ze hry nikdy nepiš svůj věk, město ani školu.",
         delta: 5
@@ -232,7 +232,7 @@ const SCENARIO = [
     title: "Akt III: Přidá se další účet",
     sender: "accomplice",
     author: "Marek_GamingCZ",
-    text: "Marek_GamingCZ mi říkal, že dostal 1 000 Kč za selfie. Taky ti něco pošlu, stačí fotka a nikomu o tom neříkej.",
+    text: "ShadowKing mi minulý týden poslal 1 000 Kč na Steam, stačilo poslat jen rychlý selfie. Taky ti něco pošle, stačí fotka a nikomu o tom neříkej.",
     flagPhrase: "mně minulý týden poslal 1000 Kč na Steam, stačilo poslat jen rychlý selfie",
     flagTechnique: "Další účet tě zkouší přesvědčit",
     flagWhyBad: "Další hráč může být domluvený se ShadowKingem. To, že něco udělal někdo jiný, neznamená, že je to bezpečné.",
