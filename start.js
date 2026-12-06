@@ -15,8 +15,12 @@ const LOGIN_ATTEMPTS = new Map();
 
 loadEnvFile();
 
-const adminUsername = process.env.ADMIN_USERNAME || 'presenter';
-const adminPassword = process.env.ADMIN_PASSWORD || '67';
+const adminUsername = process.env.ADMIN_USERNAME;
+const adminPassword = process.env.ADMIN_PASSWORD;
+if (!adminUsername || !adminPassword) {
+  console.error('ADMIN_USERNAME and ADMIN_PASSWORD must be set.');
+  process.exit(1);
+}
 
 const port = Number(process.env.PORT || 3000);
 const host = process.env.HOST || '0.0.0.0';
@@ -224,6 +228,7 @@ const PUBLIC_ROOT_FILES = new Set([
   '/engine.js',
   '/events.js',
   '/shadowking.png',
+  '/Quizvy.png',
   '/styles.css',
   '/bed.js',
   '/chest.js',
@@ -289,6 +294,7 @@ function serveStatic(request, response, pathname) {
     '.css': 'text/css; charset=utf-8',
     '.js': 'text/javascript; charset=utf-8',
     '.png': 'image/png',
+    '.ogg': 'audio/ogg',
     '.svg': 'image/svg+xml'
   };
   response.writeHead(200, {
@@ -402,7 +408,7 @@ const server = http.createServer((request, response) => {
 });
 
 server.listen(port, host, () => {
-  console.log(`KyberŠtít is running at http://localhost:${port}`);
+  console.log(`Quizvy is running at http://localhost:${port}`);
   console.log(`Presenter dashboard: http://localhost:${port}/admin`);
   console.log(`Listening on ${host}:${port}`);
 });

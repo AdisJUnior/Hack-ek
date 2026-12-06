@@ -31,14 +31,6 @@ const DISCORD_REDIRECT_URL = "discord.html";
       stoneBlock: { "1": "#69758c", "2": "#8d99ae", "3": "#434c5e" },
       chest: { "1": "#9e622b", "2": "#bf7e3b", "3": "#4f2e12", "4": "#ffd166" }
     };
-    const SKYWARS_ISLANDS = [
-      { x: 16,  y: 192, w: 96,  h: 32, kind: "spawn" },
-      { x: 144, y: 176, w: 32,  h: 32, kind: "step" },
-      { x: 208, y: 160, w: 64,  h: 32, kind: "mid" },
-      { x: 304, y: 176, w: 32,  h: 32, kind: "step" },
-      { x: 368, y: 192, w: 96,  h: 32, kind: "spawn" }
-    ];
-
     const BEDWARS_ISLANDS = [
       { x: 16,  y: 288, w: 144, h: 32, kind: "base-blue" },
       { x: 192, y: 256, w: 48,  h: 32, kind: "step" },
@@ -49,6 +41,7 @@ const DISCORD_REDIRECT_URL = "discord.html";
 
     const BLUE_BED_POS = { x: 32, y: 272 };
     const RED_BED_POS = { x: 592, y: 272 };
+    const LOBBY_PORTAL = { x: 206, y: 134, w: 68, h: 90 };
 
     const LOBBY_PLATFORMS = [
       { x: 0,   y: 224, w: 480, h: 46, kind: "lobby-ground" },
@@ -95,13 +88,12 @@ const DISCORD_REDIRECT_URL = "discord.html";
 
     const state = {
       mode: "lobby", // "lobby" | "searching" | "countdown" | "match" | "round_over" | "chat"
-      gameType: null, // "skywars" | "bedwars"
-      teamSize: 1, // 1 (1v1) | 2 (2v2)
       animTime: 0,
       hitStopUntil: 0,
       searchMs: 0,
       countdownMs: 0,
       countdownValue: 0,
+      cameraIntroStartedAt: 0,
       matchElapsedMs: 0,
       matchSecondsLeft: MAX_MATCH_SECONDS,
       roundOverMs: 0,
@@ -139,7 +131,6 @@ const DISCORD_REDIRECT_URL = "discord.html";
         respawnMs: 0,
         eliminated: false
       },
-      allies: [],
       enemies: [],
       woolBlocks: [],
       particles: [],
@@ -148,10 +139,46 @@ const DISCORD_REDIRECT_URL = "discord.html";
     };
 
     function getViewMetrics() {
-      if ((state.mode === "countdown" || state.mode === "match" || state.mode === "round_over") && state.gameType === "bedwars") {
+      if (state.mode === "countdown" || state.mode === "match" || state.mode === "round_over") {
         return { vw: 640, vh: 360, scale: 3 };
       }
       return { vw: 480, vh: 270, scale: 4 };
+    }
+
+    const coarsePointerQuery = typeof window.matchMedia === "function"
+      ? window.matchMedia("(pointer: coarse)")
+      : null;
+
+    function isMobileDevice() {
+      return window.innerWidth <= 760 || Boolean(coarsePointerQuery && coarsePointerQuery.matches);
+    }
+
+    function getGameCamera() {
+      const inGame = state.mode === "countdown" || state.mode === "match" || state.mode === "round_over";
+      const mobileLandscape = isMobileDevice() &&
+        window.matchMedia("(orientation: landscape)").matches;
+      if (!inGame || !mobileLandscape || state.mode === "countdown") {
+        return { x: 0, y: 0, zoom: 1 };
+      }
+
+      const targetZoom = 1.7;
+      const introProgress = state.mode === "match" && state.cameraIntroStartedAt
+        ? Math.max(0, Math.min(1, (performance.now() - state.cameraIntroStartedAt) / 1200))
+        : 1;
+      const easedProgress = 1 - Math.pow(1 - introProgress, 3);
+      const zoom = 1 + (targetZoom - 1) * easedProgress;
+      const { vw, vh } = getViewMetrics();
+      const worldWidth = 640;
+      const worldHeight = 360;
+      const viewWidth = vw / zoom;
+      const viewHeight = vh / zoom;
+      const targetX = state.player.x + 8 - viewWidth / 2;
+      const minX = Math.min(0, targetX * easedProgress);
+      const x = Math.max(minX, Math.min(worldWidth - viewWidth, targetX));
+      const targetY = state.player.y + 11 - viewHeight / 2;
+      const maxY = worldHeight - viewHeight / 2;
+      const y = Math.max(0, Math.min(maxY, targetY * easedProgress));
+      return { x, y, zoom };
     }
 
     const hotbarEl = document.getElementById("hotbar");
@@ -160,7 +187,6 @@ const DISCORD_REDIRECT_URL = "discord.html";
     const redirectArea = document.getElementById("redirect-area");
     const modal = document.getElementById("tutorial-modal");
     const touchControlsEl = document.getElementById("touch-controls");
-    const missionHudEl = document.getElementById("mission-hud");
     const bedBreakBannerEl = document.getElementById("bed-break-banner");
     const bedBreakSubtitleEl = document.getElementById("bed-break-subtitle");
     const fullscreenButton = document.getElementById("fullscreen-toggle");

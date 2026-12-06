@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>KyberŠtít — digitální bezpečí v praxi</title>
-  <link rel="stylesheet" href="base.css?v=2" />
-  <link rel="stylesheet" href="layout.css?v=2" />
-  <link rel="stylesheet" href="chat.css?v=2" />
-  <link rel="stylesheet" href="dashboard.css?v=2" />
-  <link rel="stylesheet" href="future.css?v=2" />
+  <title>Quizvy — digitální bezpečí v praxi</title>
+  <link rel="stylesheet" href="base.css" />
+  <link rel="stylesheet" href="layout.css" />
+  <link rel="stylesheet" href="chat.css" />
+  <link rel="stylesheet" href="dashboard.css" />
+  <link rel="stylesheet" href="future.css" />
 </head>
 <body class="in-menu">
 
@@ -16,41 +16,32 @@
   <div class="start-screen" id="startScreenOverlay">
     <div class="start-card">
       <div class="start-logo-row">
-        <span class="brand-mark start-mark" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.6 12 23C16.6 21.6 20 16.8 20 11.5V5.5L12 2Z" fill="url(#ksStartGrad)" stroke="#a5adff" stroke-width="1.6"/>
-            <path d="M9 12.2L11.2 14.4L15.5 9.8" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <defs>
-              <linearGradient id="ksStartGrad" x1="4" y1="2" x2="20" y2="23" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#5865f2"/>
-                <stop offset="1" stop-color="#23a55a"/>
-              </linearGradient>
-            </defs>
-          </svg>
+        <span class="brand-mark start-mark">
+          <img class="brand-logo" src="Quizvy.png" alt="" onerror="this.remove()">
         </span>
         <div>
           <div class="start-kicker">INTERAKTIVNÍ SIMULACE KYBERBEZPEČÍ</div>
-          <h1>KYBER<span>ŠTÍT</span></h1>
+          <h1>QUIZVY</h1>
         </div>
       </div>
 
       <p class="start-lead">
-        Právě jsi dohrál/a hru Terraria a píše ti cizí hráč <strong>ShadowKing</strong>. Tvým úkolem je nenechat se zmanipulovat, ochránit své soukromí a včas odhalit podvod.
+        Po hře ti napíše hráč <strong>ShadowKing</strong>. Čti jeho zprávy, vybírej odpovědi a zjisti na konci, co se v příběhu dělo.
       </p>
 
       <div class="start-features">
         <div class="start-feat-item">
-          <span class="feat-icon">🔍</span>
+          <span class="feat-icon">💬</span>
           <div>
-            <strong>Detektivní režim</strong>
-            <span>Manipulace nejsou předem označené — zapni lupu u chatu a sám klikej na podezřelé věty ve zprávách.</span>
+            <strong>Tvoje rozhodnutí</strong>
+            <span>Každá odpověď ovlivní příběh. Na konci si zkus vlastními slovy říct, co sis zapamatoval/a.</span>
           </div>
         </div>
         <div class="start-feat-item">
           <span class="feat-icon">🛡️</span>
           <div>
-            <strong>OSINT &amp; Zabezpečení</strong>
-            <span>Prověřuj stáří profilu, ověřuj falešné fotky i odkazy a nastav si soukromí účtu.</span>
+            <strong>Prohlédni si celý příběh</strong>
+            <span>Na konci uvidíš, co se stalo a jak můžeš pomoct sobě nebo kamarádovi.</span>
           </div>
         </div>
       </div>
@@ -70,7 +61,7 @@
   <div class="modal-backdrop" id="guideModal">
     <div class="modal-box">
       <div class="modal-header">
-        <h3><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>Jak hrát KyberŠtít — Návod</h3>
+        <h3><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>Jak hrát Quizvy — Návod</h3>
         <button class="modal-close" data-close="guideModal">✕</button>
       </div>
 
@@ -86,8 +77,8 @@
         <div class="guide-step">
           <div class="guide-num">2</div>
           <div>
-            <strong>Používej Detektivní režim (🔍)</strong>
-            <p>Nebezpečné manipulace už nejsou žlutě podtržené. Klikni na <strong>Detektivní režim</strong> v horní liště chatu a pak klikni přímo na podezřelou část zprávy.</p>
+            <strong>Čti a rozhoduj se</strong>
+            <p>V každé části si přečti zprávu a vyber odpověď. Vysvětlení a shrnutí příběhu najdeš až na konci.</p>
           </div>
         </div>
 
@@ -118,19 +109,10 @@
   <div class="top-banner" id="gameTopBanner">
     <div class="brand-badge">
       <a class="brand-link" href="index.html">
-        <span class="brand-mark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.6 12 23C16.6 21.6 20 16.8 20 11.5V5.5L12 2Z" fill="url(#ksGrad)" stroke="#a5adff" stroke-width="1.6"/>
-            <path d="M9 12.2L11.2 14.4L15.5 9.8" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <defs>
-              <linearGradient id="ksGrad" x1="4" y1="2" x2="20" y2="23" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#5865f2"/>
-                <stop offset="1" stop-color="#23a55a"/>
-              </linearGradient>
-            </defs>
-          </svg>
+        <span class="brand-mark">
+          <img class="brand-logo" src="Quizvy.png" alt="" onerror="this.remove()">
         </span>
-        <span class="brand-name">KYBER<span>ŠTÍT</span></span>
+        <span class="brand-name">Quizvy</span>
       </a>
       <span class="room-pill" title="Tvoje soukromá herní relace">
         <span class="sync-dot" id="syncStatusDot"></span>
@@ -182,6 +164,14 @@
           <div class="dm-info">
             <div class="dm-name">ShadowKing</div>
             <div class="dm-sub">Hraje Terraria</div>
+          </div>
+        </div>
+
+        <div class="dm-item" data-chat="group" id="dmGroup" style="display:none;">
+          <div class="avatar" style="background:#5865f2;">2<span class="status-dot status-online"></span></div>
+          <div class="dm-info">
+            <div class="dm-name">ShadowKing, Marek_GamingCZ</div>
+            <div class="dm-sub">Skupinová konverzace</div>
           </div>
         </div>
 
@@ -237,17 +227,8 @@
         </div>
 
         <div class="chat-actions" style="display:flex; align-items:center; gap:8px;">
-          <button class="detective-toggle-btn" id="btnToggleDetective" type="button" title="Zapni režim hledání podezřelých částí zpráv">
-            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <span>Detektivní režim</span>
-          </button>
           <button class="btn-block-user" id="btnBlockPredator" style="display:none;"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg><span>Zablokovat &amp; Nahlásit</span></button>
         </div>
-      </div>
-
-      <div class="detective-hint-bar" id="detectiveHintBar" style="display:none;">
-        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <span><strong>Detektivní režim aktivní:</strong> Klikni přímo na podezřelou část zprávy od ShadowKinga.</span>
       </div>
 
       <div class="messages-area" id="messagesArea"></div>
@@ -264,7 +245,6 @@
           <span id="choicesPromptText"><svg class="ui-icon prompt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.1 14a7 7 0 1 0-6.2 0c.5.3.8.8.9 1.4l.2 1.6h4l.2-1.6c.1-.6.4-1.1.9-1.4Z"/></svg>Přečti si zprávu a vyber svou reakci:</span>
           <div style="display:flex; align-items:center; gap:8px;">
             <span class="cooldown-pill" id="cooldownBadge">Přečti si zprávu (3s)</span>
-            <span id="spottedCounter">Odhalené triky: 0</span>
           </div>
         </div>
         <div class="choices-grid" id="choicesGrid"></div>
@@ -303,6 +283,22 @@
           <li style="color:#949ba4;">Zatím jsi nic neprozradil/a</li>
         </ul>
       </div>
+
+      <section class="group-members-panel" id="groupMembersPanel" aria-label="Členové skupinového chatu" style="display:none;">
+        <div class="group-members-heading"><span>ČLENOVÉ SKUPINY</span><strong>3</strong></div>
+        <div class="group-member-item">
+          <div class="avatar shadow-avatar" style="background:#e74c3c;">SK<span class="status-dot status-online"></span></div>
+          <div><strong>ShadowKing</strong><span>Online</span></div>
+        </div>
+        <div class="group-member-item">
+          <div class="avatar" style="background:#f0b232;">MG<span class="status-dot status-online"></span></div>
+          <div><strong>Marek_GamingCZ</strong><span>Online</span></div>
+        </div>
+        <div class="group-member-item">
+          <div class="avatar" style="background:#5865f2;">TY<span class="status-dot status-online"></span></div>
+          <div><strong id="groupPlayerName">Hrac_CZ</strong><span>Ty</span></div>
+        </div>
+      </section>
     </div>
 
     <!-- MOBILNI SPODNI PREPINAC PANELU -->
@@ -319,6 +315,16 @@
       </button>
     </nav>
   </div>
+
+  <aside class="server-ping-notification" id="serverPingNotification" role="status" aria-live="polite" hidden>
+    <div class="server-ping-icon" aria-hidden="true">!</div>
+    <div class="server-ping-content">
+      <strong>Ping ze serveru Terraria CZ/SK</strong>
+      <span id="serverPingMessage"></span>
+    </div>
+    <button class="server-ping-open" id="serverPingOpen" type="button">Zobrazit</button>
+    <button class="server-ping-close" id="serverPingClose" type="button" aria-label="Zavřít upozornění">×</button>
+  </aside>
 
   <!-- MODAL: OSINT ANALYZA FOTKY -->
   <div class="modal-backdrop" id="osintModal">
@@ -387,19 +393,18 @@
     <div class="modal-box end-modal-box">
       <div class="modal-header">
         <h3 id="endModalTitle"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/></svg>Výsledek simulace — Kyber-průkaz</h3>
-        <button class="modal-close no-print" data-close="endModal">✕</button>
       </div>
 
       <div class="end-view-tabs three-tabs no-print" role="tablist" aria-label="Přepínač zobrazení výsledku">
-        <button class="end-tab-btn active" id="tabCertView" type="button" role="tab" aria-selected="true">
+        <button class="end-tab-btn active" id="tabCertView" type="button" role="tab" aria-selected="true" disabled>
           <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/></svg>
           <span>Kyber-průkaz</span>
         </button>
-        <button class="end-tab-btn dossier-tab" id="tabDossierView" type="button" role="tab" aria-selected="false">
+        <button class="end-tab-btn dossier-tab" id="tabDossierView" type="button" role="tab" aria-selected="false" disabled>
           <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
           <span>Jak tě vidí útočník</span>
         </button>
-        <button class="end-tab-btn whatif-tab" id="tabWhatIfView" type="button" role="tab" aria-selected="false">
+        <button class="end-tab-btn whatif-tab" id="tabWhatIfView" type="button" role="tab" aria-selected="false" disabled>
           <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
           <span>Co kdyby…</span>
         </button>
@@ -412,8 +417,7 @@
             <strong style="color:#57f287; font-size:16px;" id="certScore">Skóre: 100 %</strong>
           </div>
 
-          <label style="font-size:12px; color:#b5bac1;">Jméno / Přezdívka držitele (můžeš upravit před tiskem):</label>
-          <input type="text" class="cert-input" id="certNameInput" value="Hrac_CZ" />
+          <div class="certificate-owner">Držitel: <strong id="certPlayerName">Hrac_CZ</strong></div>
 
           <div id="radarChart" class="radar-chart-wrap"></div>
 
@@ -432,6 +436,16 @@
 
       <div id="whatIfPanelView" style="display:none;">
         <div class="whatif-container" id="whatIfSimulatorBox"></div>
+        <section class="teachback-card" aria-labelledby="teachBackTitle">
+          <h3 id="teachBackTitle">Co si z příběhu odneseš?</h3>
+          <p><strong>Kybergrooming</strong> je, když si někdo na internetu pomalu získává důvěru dítěte a potom ho zkouší přimět k tajemství, posílání osobních fotek nebo schůzce.</p>
+          <label for="teachBackAnswer">Zkus vlastními slovy vysvětlit kamarádovi, jak poznat, že něco není v pořádku, a co může udělat:</label>
+          <textarea id="teachBackAnswer" rows="3" placeholder="Napiš si odpověď nebo si ji řekni nahlas. Text se nikam neposílá ani neukládá."></textarea>
+          <details>
+            <summary>Příklad odpovědi ke kontrole</summary>
+            <p>Někdo se nejdřív tváří jako kamarád, pak chce tajnosti nebo osobní věci. Nemusím odpovídat. Uložím zprávy, zablokuju ho a řeknu to dospělému, kterému věřím.</p>
+          </details>
+        </section>
       </div>
 
       <div class="help-contacts">
@@ -441,9 +455,9 @@
         • <strong>Policie ČR:</strong> <code>158</code> (vždy si ulož screenshoty konverzace!)
       </div>
 
-      <div class="no-print" style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
-        <button class="embed-btn secondary" onclick="window.print()">Vytisknout / Uložit PDF</button>
-        <button class="embed-btn" id="btnPlayAgain">Hrát znovu</button>
+      <div class="no-print" id="endModalActions" style="display:flex; justify-content:flex-end; margin-top:16px;">
+        <button class="embed-btn" id="btnEndNext" type="button">Další</button>
+        <button class="embed-btn" id="btnPlayAgain" type="button" style="display:none;">Hrát znovu</button>
       </div>
     </div>
   </div>
@@ -477,73 +491,6 @@
       </div>
     </div>
   </div>
-
-  <script>
-    window.uiIcon = window.uiIcon || function (name, cls = 'ui-icon') {
-      const icons = {
-        checkCircle: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
-        alertTriangle: '<path d="m10.3 3.9-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3.1l-8-14a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
-        shieldAlert: '<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
-        shield: '<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/>',
-        search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
-        lightbulb: '<path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.1 14a7 7 0 1 0-6.2 0c.5.3.8.8.9 1.4l.2 1.6h4l.2-1.6c.1-.6.4-1.1.9-1.4Z"/>',
-        award: '<circle cx="12" cy="8" r="6"/><path d="M15.5 13.5 17 22l-5-3-5 3 1.5-8.5"/>'
-      };
-      return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${icons[name] || ''}</svg>`;
-    };
-
-    window.isActionOnCooldown = window.isActionOnCooldown || function () {
-      return Boolean(window.isLockedByCooldown);
-    };
-
-    window.startChoiceCooldown = window.startChoiceCooldown || function (ms) {
-      clearInterval(window.cooldownInterval);
-      const badge = document.getElementById('cooldownBadge');
-      const fill = document.getElementById('cooldownBarFill');
-      const buttons = document.querySelectorAll('#choicesGrid .choice-btn');
-      if (!ms || ms <= 0) {
-        window.isLockedByCooldown = false;
-        buttons.forEach(b => (b.disabled = false));
-        if (badge) badge.style.display = 'none';
-        if (fill) fill.style.width = '0%';
-        return;
-      }
-      window.isLockedByCooldown = true;
-      buttons.forEach(b => (b.disabled = true));
-      const start = Date.now();
-      if (badge) badge.style.display = 'inline-block';
-
-      window.cooldownInterval = setInterval(() => {
-        const elapsed = Date.now() - start;
-        const left = Math.max(0, ms - elapsed);
-        const pct = Math.min(100, (elapsed / ms) * 100);
-        if (fill) fill.style.width = pct + '%';
-        if (badge) badge.textContent = `Přečti si zprávu (${Math.ceil(left / 1000)}s)`;
-
-        if (left <= 0) {
-          clearInterval(window.cooldownInterval);
-          window.isLockedByCooldown = false;
-          buttons.forEach(b => (b.disabled = false));
-          if (badge) badge.style.display = 'none';
-          if (fill) fill.style.width = '0%';
-        }
-      }, 100);
-    };
-
-    window.renderFinishedControls = window.renderFinishedControls || function () {
-      const grid = document.getElementById('choicesGrid');
-      if (!grid) return;
-      grid.innerHTML = `
-        <div class="finished-banner">
-          <span><strong>Simulace je u konce.</strong> Můžeš si otevřít Kyber-průkaz nebo hrát znovu.</span>
-          <div style="display:flex; gap:8px;">
-            <button type="button" class="embed-btn secondary" onclick="document.getElementById('endModal').classList.add('open')">Otevřít vyhodnocení</button>
-            <button type="button" class="embed-btn" onclick="location.reload()">Hrát znovu</button>
-          </div>
-        </div>
-      `;
-    };
-  </script>
 
   <script src="reporting.js"></script>
   <script src="scenario.js"></script>

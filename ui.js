@@ -95,7 +95,7 @@
         bedBreakBannerEl.classList.remove("show");
         bedBreakBannerEl.setAttribute("aria-hidden", "true");
         bedBreakBannerTimeout = null;
-      }, 1700);
+      }, 1300);
     }
 
     function selectSlot(idx) {
@@ -105,15 +105,19 @@
       renderHotbar();
     }
 
+    document.addEventListener("dblclick", event => {
+      event.preventDefault();
+    }, { capture: true, passive: false });
+
     function renderHotbar() {
       const slots = getCurrentSlots();
-      if (slots.length === 0) {
+      if (state.mode !== "match" || slots.length === 0) {
         hotbarEl.style.display = "none";
-        touchControlsEl.classList.remove("active");
+        touchControlsEl.classList.toggle("active", state.mode === "lobby" && isMobileDevice());
         return;
       }
       hotbarEl.style.display = "flex";
-      touchControlsEl.classList.toggle("active", state.mode === "match");
+      touchControlsEl.classList.toggle("active", state.mode === "match" || (state.mode === "lobby" && isMobileDevice()));
       if (state.selectedSlot >= slots.length) state.selectedSlot = 0;
 
       hotbarEl.innerHTML = slots.map((s, idx) => `
@@ -156,53 +160,15 @@
     }
 
     function getModeLabel() {
-      if (state.gameType === "skywars") return "SKYWARS 1v1";
-      return state.teamSize === 2 ? "BEDWARS 2v2" : "BEDWARS 1v1";
-    }
-
-    function updateMissionGuide() {
-      if (state.mode !== "match") return;
-
-      const guideKey = `${state.gameType}-${state.teamSize}`;
-      if (missionHudEl.dataset.guide === guideKey) return;
-
-      const lines = state.gameType === "skywars"
-        ? [
-            "<strong>1. Co dělat?</strong> Přemosti ostrovy vlnou [2] a poraz soupeře mečem [1].",
-            "<strong>2. Proč?</strong> Pád do voidu tě okamžitě vyřadí.",
-            "<strong>3. Jak poznat pokrok?</strong> Sleduj HP nad hráči; výhra se ukáže po vyřazení soupeře."
-          ]
-        : [
-            `<strong>1. Co dělat?</strong> Znič červenou postel a poraz ${state.teamSize === 2 ? "oba soupeře se svým týmem" : "soupeře"}.`,
-            "<strong>2. Proč?</strong> Živá postel umožňuje týmu respawn. Znič ji, aby soupeři ztratili další životy.",
-            "<strong>3. Jak poznat pokrok?</strong> Sleduj stav postelí 5/5 a HP nad hráči. Chraň modrou postel – drží tvůj respawn."
-          ];
-
-      missionHudEl.innerHTML = lines.map(line => `<div class="mission-line">${line}</div>`).join("");
-      missionHudEl.dataset.guide = guideKey;
+      return "BEDWARS 1v1";
     }
 
     function updateHud() {
-      touchControlsEl.classList.toggle("active", state.mode === "match");
+      touchControlsEl.classList.toggle("active", state.mode === "match" || (state.mode === "lobby" && isMobileDevice()));
       document.body.classList.toggle("game-playing", state.mode === "match");
       document.body.classList.toggle("in-lobby", state.mode === "lobby");
       document.body.classList.toggle("game-locked", state.externalInviteStarted);
-      updateMissionGuide();
-      let label = "Lobby";
-      if (state.mode === "searching") {
-        label = `Hledám hráče (${getModeLabel()})...`;
-      } else if (state.mode === "countdown") {
-        label = `${getModeLabel()} – Start za ${state.countdownValue}s`;
-      } else if (state.mode === "match") {
-        const oppLabel = state.enemies.map(e => e.name).join(" & ");
-        label = `${getModeLabel()} | Čas: ${formatTime(state.matchSecondsLeft)} | Soupeř: ${oppLabel}`;
-      } else if (state.mode === "round_over") {
-        label = `Konec kola – ${state.roundResult.title}`;
-      } else if (state.mode === "chat") {
-        label = `Chat s ${state.chatBot}`;
-      }
-      document.getElementById("hud-stats").textContent =
-        `Odehrané hry: ${state.gamesPlayed} | Stav: ${label}`;
+      tutorialHelpButton.hidden = state.mode !== "match";
     }
 
     function pickDistinctNames(count, exclude = []) {
@@ -279,7 +245,7 @@
           {
             label: "gg dik",
             reply: "gg dik",
-            botReaction: "gg! chodis jeste na zakladku nebo uz na stredni? hrajes casto?"
+            botReaction: "gg! btw hrajes casto?"
           },
           {
             label: "kdo si?",
@@ -418,12 +384,10 @@
       redirectArea.appendChild(a);
     }
 
-    const tutorialStartButton = document.getElementById("tutorial-start");
-    const tutorialCompletionKey = "bedwars-tutorial-completed";
+    const tutorialHelpButton = document.getElementById("tutorial-help");
+    const tutorialResumeButton = document.getElementById("tutorial-resume");
     const externalInviteSessionKey = "bedwars-external-invite-started";
     const externalInviteBotSessionKey = "bedwars-external-invite-bot";
-    let tutorialCompleted = false;
-    let tutorialCountdown = null;
     try {
       state.externalInviteStarted = window.sessionStorage.getItem(externalInviteSessionKey) === "true";
       if (state.externalInviteStarted) {
@@ -431,12 +395,6 @@
       }
     } catch (error) {
       addLog("Prohlížeč nepovolil uložit stav chatového scénáře; obnovení stránky může vrátit lobby.", "msg-sys");
-    }
-
-    try {
-      tutorialCompleted = window.localStorage.getItem(tutorialCompletionKey) === "true";
-    } catch (error) {
-      addLog("Prohlížeč nepovolil uložit stav návodu; po obnovení stránky se může zobrazit znovu.", "msg-sys");
     }
 
     function lockGameAfterExternalInvite(botName) {
@@ -451,54 +409,31 @@
     }
 
     function closeTutorial() {
-      if (tutorialCountdown !== null) {
-        clearInterval(tutorialCountdown);
-        tutorialCountdown = null;
-      }
-      tutorialStartButton.disabled = true;
-      tutorialStartButton.textContent = "POČKEJ 3 S...";
+      if (!modal.classList.contains("open")) return;
       modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+      state.keys = {};
+      state.mouse.active = false;
+      tutorialHelpButton.focus();
     }
 
     function openTutorial() {
-      closeTutorial();
+      state.keys = {};
+      state.mouse.active = false;
       modal.classList.add("open");
-      let secondsLeft = 3;
-      tutorialStartButton.textContent = `POČKEJ ${secondsLeft} S...`;
-      tutorialCountdown = setInterval(() => {
-        secondsLeft -= 1;
-        if (secondsLeft === 0) {
-          clearInterval(tutorialCountdown);
-          tutorialCountdown = null;
-          tutorialStartButton.disabled = false;
-          tutorialStartButton.textContent = "ROZUMÍM – HRÁT";
-          return;
-        }
-        tutorialStartButton.textContent = `POČKEJ ${secondsLeft} S...`;
-      }, 1000);
+      modal.setAttribute("aria-hidden", "false");
+      tutorialResumeButton.focus();
     }
 
     function handlePlay() {
       if (state.externalInviteStarted || requiresLandscape()) return;
       unlockGameAudio();
-      if (tutorialCompleted) {
-        queueMatch("bedwars", 1);
-      } else {
-        openTutorial();
-      }
+      queueMatch();
     }
 
     document.getElementById("play-button").addEventListener("click", handlePlay);
-    document.getElementById("tutorial-back").addEventListener("click", closeTutorial);
-    tutorialStartButton.addEventListener("click", () => {
-      tutorialCompleted = true;
-      try {
-        window.localStorage.setItem(tutorialCompletionKey, "true");
-      } catch (error) {
-        addLog("Návod byl dokončen, ale prohlížeč ho neuložil; po obnovení stránky se může zobrazit znovu.", "msg-sys");
-      }
-      queueMatch("bedwars", 1);
-    });
+    tutorialHelpButton.addEventListener("click", openTutorial);
+    tutorialResumeButton.addEventListener("click", closeTutorial);
 
     function updateFullscreenButton() {
       const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
@@ -507,45 +442,62 @@
       fullscreenButton.title = label;
     }
 
-    fullscreenButton.addEventListener("click", async () => {
-      const fullscreenElement = document.fullscreenElement || document.webkitFullscreenElement;
-      const doc = document;
-      try {
-        if (fullscreenElement) {
-          if (doc.exitFullscreen) {
-            await doc.exitFullscreen();
-          } else if (doc.webkitExitFullscreen) {
-            await doc.webkitExitFullscreen();
+    const isIOSDevice = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (isIOSDevice && isMobileDevice()) {
+      fullscreenButton.hidden = true;
+    } else {
+      fullscreenButton.addEventListener("click", async () => {
+        const fullscreenElement = document.fullscreenElement || document.webkitFullscreenElement;
+        const doc = document;
+        try {
+          if (fullscreenElement) {
+            if (doc.exitFullscreen) {
+              await doc.exitFullscreen();
+            } else if (doc.webkitExitFullscreen) {
+              await doc.webkitExitFullscreen();
+            } else {
+              addLog("Tento prohlížeč neumí ukončit režim celé obrazovky.", "msg-sys");
+            }
+          } else if (document.documentElement.requestFullscreen) {
+            await document.documentElement.requestFullscreen();
+          } else if (document.documentElement.webkitRequestFullscreen) {
+            await document.documentElement.webkitRequestFullscreen();
           } else {
-            addLog("Tento prohlížeč neumí ukončit režim celé obrazovky.", "msg-sys");
+            addLog("Tento prohlížeč nepodporuje režim celé obrazovky.", "msg-sys");
           }
-        } else if (document.documentElement.requestFullscreen) {
-          await document.documentElement.requestFullscreen();
-        } else if (document.documentElement.webkitRequestFullscreen) {
-          await document.documentElement.webkitRequestFullscreen();
-        } else {
-          addLog("Tento prohlížeč nepodporuje režim celé obrazovky.", "msg-sys");
+        } catch (error) {
+          addLog(`Režim celé obrazovky se nepodařilo změnit: ${error.message}`, "msg-sys");
         }
-      } catch (error) {
-        addLog(`Režim celé obrazovky se nepodařilo změnit: ${error.message}`, "msg-sys");
-      }
-      updateFullscreenButton();
-    });
+        updateFullscreenButton();
+      });
 
-    document.addEventListener("fullscreenchange", updateFullscreenButton);
-    document.addEventListener("webkitfullscreenchange", updateFullscreenButton);
-    updateFullscreenButton();
+      document.addEventListener("fullscreenchange", updateFullscreenButton);
+      document.addEventListener("webkitfullscreenchange", updateFullscreenButton);
+      updateFullscreenButton();
+    }
 
     document.addEventListener("contextmenu", e => {
       e.preventDefault();
     }, true);
 
     function tryPlayerJump() {
-      if (state.player.grounded && !state.player.respawning && !modal.classList.contains("open") &&
-        state.mode !== "countdown" && state.mode !== "chat" && state.mode !== "round_over") {
-        state.player.vy = -4.6;
-        state.player.grounded = false;
+      if (state.player.respawning || modal.classList.contains("open") ||
+        state.mode === "countdown" || state.mode === "chat" || state.mode === "round_over") return false;
+
+      const portalCenterX = LOBBY_PORTAL.x + LOBBY_PORTAL.w / 2;
+      const playerCenterX = state.player.x + 8;
+      const insidePortal = state.mode === "lobby" &&
+        Math.abs(playerCenterX - portalCenterX) <= LOBBY_PORTAL.w / 2 - 8;
+      if (insidePortal && !state.player.grounded && Math.abs(state.player.vy) <= 0.75) {
+        queueMatch();
+        return true;
       }
+
+      if (!state.player.grounded) return false;
+      state.player.vy = -4.6;
+      state.player.grounded = false;
+      return false;
     }
 
     const heldDirectionPointers = { left: new Set(), right: new Set() };
@@ -602,9 +554,13 @@
         selectSlot(2);
       }
 
-      if ((k === "w" || e.key === "ArrowUp" || e.key === " ") && state.player.grounded && !state.player.respawning && !modal.classList.contains("open") && state.mode !== "countdown" && state.mode !== "chat" && state.mode !== "round_over") {
-        e.preventDefault();
-        tryPlayerJump();
+      if ((k === "w" || e.key === "ArrowUp" || e.key === " ") &&
+        !e.repeat && !state.player.respawning && !modal.classList.contains("open") &&
+        state.mode !== "countdown" && state.mode !== "chat" && state.mode !== "round_over") {
+        if (state.player.grounded || (state.mode === "lobby" && !state.player.grounded)) {
+          e.preventDefault();
+          tryPlayerJump();
+        }
       }
       if (k === "f" && !modal.classList.contains("open")) {
         playerPrimaryAction();
@@ -638,17 +594,21 @@
         offsetX = 0;
         offsetY = (rect.height - drawH) / 2;
       }
+      const x = ((clientX - rect.left - offsetX) / drawW) * vw;
+      const y = ((clientY - rect.top - offsetY) / drawH) * vh;
+      const camera = getGameCamera();
       return {
-        x: ((clientX - rect.left - offsetX) / drawW) * vw,
-        y: ((clientY - rect.top - offsetY) / drawH) * vh
+        x: x / camera.zoom + camera.x,
+        y: y / camera.zoom + camera.y
       };
     }
 
     window.addEventListener("mousemove", e => {
       const { vw, vh } = getViewMetrics();
       const pos = getCanvasCoords(e.clientX, e.clientY);
-      state.mouse.x = Math.max(0, Math.min(vw - 1, pos.x));
-      state.mouse.y = Math.max(0, Math.min(vh - 1, pos.y));
+      const camera = getGameCamera();
+      state.mouse.x = Math.max(camera.x, Math.min(camera.x + vw / camera.zoom - 1, pos.x));
+      state.mouse.y = Math.max(camera.y, Math.min(camera.y + vh / camera.zoom - 1, pos.y));
       state.mouse.active = true;
     });
 
@@ -658,8 +618,9 @@
       event.preventDefault();
       const { vw, vh } = getViewMetrics();
       const pos = getCanvasCoords(event.clientX, event.clientY);
-      state.mouse.x = Math.max(0, Math.min(vw - 1, pos.x));
-      state.mouse.y = Math.max(0, Math.min(vh - 1, pos.y));
+      const camera = getGameCamera();
+      state.mouse.x = Math.max(camera.x, Math.min(camera.x + vw / camera.zoom - 1, pos.x));
+      state.mouse.y = Math.max(camera.y, Math.min(camera.y + vh / camera.zoom - 1, pos.y));
       state.mouse.active = true;
       state.player.facing = pos.x >= state.player.x + 8 ? 1 : -1;
       playerPrimaryAction();
@@ -679,8 +640,9 @@
 
       const { vw, vh } = getViewMetrics();
       const pos = getCanvasCoords(e.clientX, e.clientY);
-      state.mouse.x = Math.max(0, Math.min(vw - 1, pos.x));
-      state.mouse.y = Math.max(0, Math.min(vh - 1, pos.y));
+      const camera = getGameCamera();
+      state.mouse.x = Math.max(camera.x, Math.min(camera.x + vw / camera.zoom - 1, pos.x));
+      state.mouse.y = Math.max(camera.y, Math.min(camera.y + vh / camera.zoom - 1, pos.y));
       state.mouse.active = true;
 
       if (e.button === 0) {

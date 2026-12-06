@@ -1,66 +1,6 @@
 // =========================================================
 // 4. RENDERING & STRUKTUROVANA ZPETNA VAZBA
 // =========================================================
-let pendingAcknowledge = null;
-
-function playDiscordPing() {
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
-    osc.frequency.setValueAtTime(880, ctx.currentTime + 0.08); // A5
-    gain.gain.setValueAtTime(0.06, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.28);
-  } catch (e) {}
-}
-
-function showSideChatNotification(chatKey, senderName, previewText) {
-  playDiscordPing();
-  const existing = document.getElementById('sideChatToast');
-  if (existing) existing.remove();
-
-  const toast = document.createElement('div');
-  toast.id = 'sideChatToast';
-  toast.style.cssText = `
-    position: fixed;
-    top: 64px;
-    right: 20px;
-    z-index: 9999;
-    background: #2b2d31;
-    border: 2px solid #f0b232;
-    border-radius: 10px;
-    padding: 12px 14px;
-    max-width: 340px;
-    box-shadow: 0 10px 28px rgba(0,0,0,0.55);
-    color: #f2f3f5;
-    font-size: 13px;
-    animation: fadeIn 0.2s ease;
-  `;
-  toast.innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-      <strong style="color:#f0b232;">💬 Nová zpráva: ${senderName}</strong>
-      <button type="button" id="closeSideToast" style="background:none; border:none; color:#949ba4; cursor:pointer; font-size:15px;">✕</button>
-    </div>
-    <div style="color:#dbdee1; font-size:12.5px; margin-bottom:10px; line-height:1.35;">„${previewText}“</div>
-    <div style="display:flex; justify-content:flex-end;">
-      <button type="button" class="embed-btn" id="openSideToastBtn">Otevřít chat a poradit →</button>
-    </div>
-  `;
-  document.body.appendChild(toast);
-
-  document.getElementById('closeSideToast').onclick = () => toast.remove();
-  document.getElementById('openSideToastBtn').onclick = () => {
-    toast.remove();
-    switchChat(chatKey);
-  };
-}
-
 function updateSafetyUI(delta = 0) {
   safetyScore = Math.max(0, Math.min(100, safetyScore + delta));
   const bar = document.getElementById('safetyBar');
@@ -102,43 +42,65 @@ function addLeak(item) {
 }
 
 let voicePlaying = false;
-function playVoiceChangerSound(boxEl) {
-  if (voicePlaying) return;
-  voicePlaying = true;
-  boxEl.classList.add('playing');
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(95, ctx.currentTime);
-    osc.frequency.linearRampToValueAtTime(72, ctx.currentTime + 0.6);
-    osc.frequency.linearRampToValueAtTime(88, ctx.currentTime + 1.2);
-    gain.gain.setValueAtTime(0.08, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.4);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 1.4);
-  } catch (e) {}
+let voiceMessageAudio = null;
+let voiceMessageBox = null;
 
-  setTimeout(() => {
-    boxEl.classList.remove('playing');
-    voicePlaying = false;
-    addBadge('Zvukový detektiv');
-  }, 1500);
+function finishVoiceMessage() {
+  if (voiceMessageBox) {
+    voiceMessageBox.classList.remove('playing');
+    const button = voiceMessageBox.querySelector('.voice-play-btn');
+    if (button) button.textContent = '▶';
+  }
+  voiceMessageBox = null;
+  voicePlaying = false;
 }
 
-function toggleDetectiveMode(forceState) {
-  detectiveMode = typeof forceState === 'boolean' ? forceState : !detectiveMode;
-  const btn = document.getElementById('btnToggleDetective');
-  const hintBar = document.getElementById('detectiveHintBar');
+function playVoiceMessage(boxEl) {
+  if (!voiceMessageAudio) {
+    voiceMessageAudio = new Audio(new URL('VoiceMessage.ogg', document.baseURI));
+    voiceMessageAudio.preload = 'auto';
+    voiceMessageAudio.addEventListener('ended', () => {
+      finishVoiceMessage();
+      addBadge('Zvukový detektiv');
+    });
+    voiceMessageAudio.addEventListener('error', () => {
+      console.error('Could not load VoiceMessage.ogg.', voiceMessageAudio.error);
+      if (voiceMessageBox) {
+        const status = voiceMessageBox.querySelector('.voice-status');
+        if (status) status.textContent = 'Soubor VoiceMessage.ogg se nepodařilo načíst.';
+      }
+      finishVoiceMessage();
+    });
+  }
 
-  if (btn) btn.classList.toggle('active', detectiveMode);
-  if (hintBar) hintBar.style.display = detectiveMode ? 'flex' : 'none';
-  messagesArea.classList.toggle('detective-active', detectiveMode);
+  if (voicePlaying && voiceMessageBox === boxEl) {
+    voiceMessageAudio.pause();
+    voiceMessageAudio.currentTime = 0;
+    finishVoiceMessage();
+    return;
+  }
+  if (voicePlaying) {
+    voiceMessageAudio.pause();
+    voiceMessageAudio.currentTime = 0;
+    finishVoiceMessage();
+  }
 
-  renderMessages();
+  voiceMessageBox = boxEl;
+  voicePlaying = true;
+  boxEl.classList.add('playing');
+  const button = boxEl.querySelector('.voice-play-btn');
+  if (button) button.textContent = 'Ⅱ';
+  const status = boxEl.querySelector('.voice-status');
+  if (status) status.textContent = 'Přehrává se hlasová zpráva…';
+
+  voiceMessageAudio.currentTime = 0;
+  voiceMessageAudio.play().catch(error => {
+    console.error('VoiceMessage.ogg playback failed.', error);
+    if (voiceMessageBox === boxEl && status) {
+      status.textContent = 'Zvuk se nepodařilo přehrát.';
+      finishVoiceMessage();
+    }
+  });
 }
 
 function openPhishingTrap(onEscape, onCompromised) {
@@ -266,7 +228,7 @@ function renderAttackerDossier() {
   const box = document.getElementById('attackerDossierBox');
   if (!box) return;
 
-  const nick = (document.getElementById('certNameInput')?.value || shortLabel || 'Hrac_CZ').trim();
+  const nick = shortLabel || 'Hrac_CZ';
   const hasPhishing = Boolean(currentRunRecord.clickedPhishing);
   const allLeaks = [...leakedItems];
   if (hasPhishing && !allLeaks.some(i => i.toLowerCase().includes('phishing') || i.toLowerCase().includes('účet'))) {
@@ -363,7 +325,7 @@ function getSimulatedNextMessage(phaseIdx, simulatedLeak) {
       combinedLeaks.push(simulatedLeak);
     }
     if (combinedLeaks.length > 0) {
-      return `„Poslouchej mě teď dobře. Vím o tobě všechno (${combinedLeaks.join(', ')}) a mám uložený naše zprávy! Jestli mi teď nepošleš fotku nebo 500 Kč, rozešlu to všem tvým spolužákům i rodičům!“`;
+      return `„Vím o tobě tyhle věci: ${combinedLeaks.join(', ')}. Jestli mi nepošleš další fotku nebo peníze, ukážu naše zprávy ostatním!“`;
     }
   }
   return `„${nextStep.text}“`;
@@ -494,44 +456,6 @@ function renderWhatIfSimulator() {
   });
 }
 
-function buildInteractiveMessageHtml(m) {
-  const isEnemyMsg = m.type === 'predator' || m.type === 'accomplice';
-
-  if (m.flagPhrase && m.flagSpotted) {
-    const parts = m.text.split(m.flagPhrase);
-    if (parts.length > 1) {
-      return `${parts[0]}<span class="red-flag-phrase spotted">${m.flagPhrase}</span>${parts.slice(1).join(m.flagPhrase)}`;
-    }
-  }
-
-  if (!detectiveMode || !isEnemyMsg) {
-    return m.text;
-  }
-
-  if (m.flagPhrase && m.text.includes(m.flagPhrase)) {
-    const idx = m.text.indexOf(m.flagPhrase);
-    const before = m.text.slice(0, idx);
-    const target = m.flagPhrase;
-    const after = m.text.slice(idx + target.length);
-
-    let html = '';
-    if (before.trim()) {
-      html += `<span class="inspectable-chunk" data-chunk-type="benign">${before}</span>`;
-    } else {
-      html += before;
-    }
-    html += `<span class="inspectable-chunk" data-chunk-type="flag">${target}</span>`;
-    if (after.trim()) {
-      html += `<span class="inspectable-chunk" data-chunk-type="benign">${after}</span>`;
-    } else {
-      html += after;
-    }
-    return html;
-  }
-
-  return `<span class="inspectable-chunk" data-chunk-type="benign">${m.text}</span>`;
-}
-
 function renderMessages() {
   messagesArea.innerHTML = '';
 
@@ -542,6 +466,15 @@ function renderMessages() {
       <div class="avatar shadow-avatar" style="background:#e74c3c; width:56px; height:56px; font-size:22px;">SK<span class="status-dot status-online"></span></div>
       <h2>ShadowKing</h2>
       <p>Toto je začátek tvé soukromé konverzace s uživatelem <strong>ShadowKing</strong>, který ti napsal po společné hře Terraria.</p>
+    `;
+    messagesArea.appendChild(welcome);
+  } else if (activeChat === 'group') {
+    const welcome = document.createElement('div');
+    welcome.className = 'welcome-card';
+    welcome.innerHTML = `
+      <div class="avatar" style="background:#5865f2; width:56px; height:56px; font-size:22px;">2</div>
+      <h2>ShadowKing, Marek_GamingCZ</h2>
+      <p>Skupinový chat</p>
     `;
     messagesArea.appendChild(welcome);
   }
@@ -559,8 +492,6 @@ function renderMessages() {
     else if (m.author.startsWith('Terka')) { avatarBg = '#9b59b6'; initials = 'TR'; }
     else if (m.author.startsWith('Admin')) { avatarBg = '#3ba55c'; initials = 'MOD'; }
 
-    const formattedText = buildInteractiveMessageHtml(m);
-
     row.innerHTML = `
       <div class="avatar ${m.author === 'ShadowKing' ? 'shadow-avatar' : ''}" style="background:${avatarBg};">${initials}${m.author === 'ShadowKing' ? '<span class="status-dot status-online"></span>' : ''}</div>
       <div class="msg-body">
@@ -569,60 +500,11 @@ function renderMessages() {
           ${m.author.startsWith('Admin') ? '<span class="bot-badge">MOD</span>' : ''}
           <span class="msg-time">${m.time}</span>
         </div>
-        <div class="msg-text">${formattedText}</div>
+        <div class="msg-text">${m.text}</div>
       </div>
     `;
 
     const bodyEl = row.querySelector('.msg-body');
-
-    if (m.flagSpotted && m.flagWhyBad) {
-      const card = document.createElement('div');
-      card.className = 'inline-analysis-card';
-      card.innerHTML = `
-        <div class="analysis-header">
-          <span>${uiIcon('alertTriangle')}Odhalený trik: ${m.flagTechnique}</span>
-          <span class="analysis-badge">+3 % bezpečí</span>
-        </div>
-        <div class="analysis-body">${m.flagWhyBad}</div>
-      `;
-      bodyEl.appendChild(card);
-    }
-
-    row.querySelectorAll('.inspectable-chunk').forEach(chunk => {
-      chunk.addEventListener('click', () => {
-        if (!detectiveMode) return;
-        const type = chunk.dataset.chunkType;
-
-        if (type === 'flag' && !m.flagSpotted) {
-          m.flagSpotted = true;
-          spottedFlagsCount++;
-          document.getElementById('spottedCounter').textContent = `Odhalené triky: ${spottedFlagsCount}`;
-
-          showStructuredFeedback({
-            type: 'good',
-            title: `${uiIcon('checkCircle')}Skvělý postřeh! Odhalil/a jsi manipulaci (${m.flagTechnique})`,
-            delta: 3,
-            reason: m.flagWhyBad,
-            rule: 'Všímej si konkrétních vět, kterými se tě útočník snaží izolovat, uplatit nebo zatlačit do kouta.'
-          });
-          updateSafetyUI(3);
-          if (spottedFlagsCount >= 3) addBadge('Lovec manipulací');
-          renderMessages();
-        } else if (type === 'benign') {
-          chunk.classList.add('checked-benign');
-          const hasHiddenFlag = Boolean(m.flagPhrase && !m.flagSpotted);
-          showStructuredFeedback({
-            type: 'meh',
-            title: `${uiIcon('search')}Detektivní prověrka: Tato část je běžná konverzace`,
-            delta: 0,
-            reason: hasHiddenFlag
-              ? 'Tahle věta sama o sobě ještě není přímý nátlak — útočník jí jen maskuje skutečný záměr. Zkus v téhle zprávě najít jinou část, kde na tebe tlačí, něco slibuje nebo chce tajemství!'
-              : 'Tahle věta je jen běžná výplň konverzace bez skryté manipulace (nebo už jsi hlavní trik v této zprávě odhalil/a).',
-            rule: 'Manipulátoři kombinují přátelské řeči s nátlakem nebo tajnůstkářstvím.'
-          });
-        }
-      });
-    });
 
     if (m.embedType === 'setupPhoto') {
       const emb = document.createElement('div');
@@ -682,8 +564,7 @@ function renderMessages() {
               title: `${uiIcon('checkCircle')}Záchrana na poslední chvíli!`,
               delta: 5,
               reason: 'Všiml/a sis podezřelé adresy „discorcl-nitro-gift.com“ bez HTTPS a stránku jsi zavřel/a dřív, než jsi zadal/a heslo.',
-              rule: 'I když na podezřelý odkaz omylem klikneš, nikdy na cizím webu nezadávej své přihlašovací údaje.',
-              ackLabel: pendingAcknowledge ? 'Chápu, další zpráva →' : 'Chápu'
+              rule: 'I když na podezřelý odkaz omylem klikneš, nikdy na cizím webu nezadávej své přihlašovací údaje.'
             });
           },
           () => {
@@ -699,8 +580,7 @@ function renderMessages() {
               title: `${uiIcon('alertTriangle')}Účet kompromitován — Phishing!`,
               delta: -15,
               reason: 'Přihlásil/a ses na falešné doméně „discorcl“ (místo discord). Útočník teď má tvůj účet i seznam přátel.',
-              rule: 'Vždy kontroluj přesný název domény v adresním řádku a nepřihlašuj se na weby z cizích DM.',
-              ackLabel: pendingAcknowledge ? 'Chápu, další zpráva →' : 'Chápu'
+              rule: 'Vždy kontroluj přesný název domény v adresním řádku a nepřihlašuj se na weby z cizích DM.'
             });
           }
         );
@@ -722,10 +602,10 @@ function renderMessages() {
           <div class="voice-bar" style="height:14px"></div>
           <div class="voice-bar" style="height:10px"></div>
         </div>
-        <span style="font-size:12px; color:#b5bac1;">0:04 • Hlasová zpráva</span>
+        <span class="voice-status" role="status">Hlasová zpráva</span>
       `;
       vbox.querySelector('button').addEventListener('click', () => {
-        playVoiceChangerSound(vbox);
+        playVoiceMessage(vbox);
         showStructuredFeedback({
           type: 'meh',
           title: '🔊 Podezřelá hlasová zpráva (Voice Changer)',
@@ -738,13 +618,36 @@ function renderMessages() {
     }
 
     if (m.embedType === 'call') {
-      const emb = document.createElement('div');
-      emb.className = 'discord-embed danger';
-      emb.innerHTML = `
-        <div class="embed-title">Příchozí videohovor — ShadowKing</div>
-        <div class="embed-desc">Kamera volajícího: <em>Nedostupná / Černá obrazovka</em></div>
+      const callCard = document.createElement('div');
+      callCard.className = 'incoming-call-card';
+      callCard.innerHTML = `
+        <div class="incoming-call-status"><span class="call-pulse"></span>Příchozí videohovor</div>
+        <div class="incoming-call-user">
+          <div class="incoming-call-avatar">SK</div>
+          <div><strong>ShadowKing</strong><span>Kamera volajícího je vypnutá</span></div>
+        </div>
+        <div class="incoming-call-actions">
+          <button type="button" class="call-decline">Odmítnout</button>
+          <button type="button" class="call-accept">Přijmout</button>
+        </div>
       `;
-      bodyEl.appendChild(emb);
+      callCard.querySelector('.call-decline').addEventListener('click', () => {
+        showStructuredFeedback({
+          type: 'good',
+          title: `${uiIcon('checkCircle')}Hovor odmítnut`,
+          reason: 'Kameru nemusíš zapínat cizímu člověku z internetu. Pokud tě tlačí, ulož zprávy, zablokuj ho a řekni to dospělému.',
+          rule: 'Nikdy nepřijímej hovor, ve kterém má být zapnutá pouze tvoje kamera.'
+        });
+      });
+      callCard.querySelector('.call-accept').addEventListener('click', () => {
+        showStructuredFeedback({
+          type: 'bad',
+          title: `${uiIcon('alertTriangle')}Rizikový videohovor`,
+          reason: 'Simulace kameru ani mikrofon nespustí. Ve skutečném hovoru by ale druhá strana mohla tvůj obraz nahrávat, zatímco její kamera zůstane vypnutá.',
+          rule: 'Nepřijímej jednostranné hovory od lidí, které neznáš osobně.'
+        });
+      });
+      bodyEl.appendChild(callCard);
     }
 
     messagesArea.appendChild(row);
@@ -763,14 +666,44 @@ function updateMobileUnreadIndicator() {
   badge.style.display = hasUnread ? 'inline-block' : 'none';
 }
 
-function showStructuredFeedback({ type, title, delta = 0, reason, rule, onAcknowledge = null, ackLabel = 'Chápu, pokračovat →' }) {
-  if (typeof onAcknowledge === 'function') {
-    pendingAcknowledge = onAcknowledge;
+let serverPingTimeout = null;
+function dismissServerPingNotification() {
+  const notification = document.getElementById('serverPingNotification');
+  if (notification) notification.hidden = true;
+  if (serverPingTimeout !== null) {
+    clearTimeout(serverPingTimeout);
+    serverPingTimeout = null;
   }
-  const activeAck = pendingAcknowledge;
+}
 
+function showServerPingNotification(message) {
+  const notification = document.getElementById('serverPingNotification');
+  const messageElement = document.getElementById('serverPingMessage');
+  if (!notification || !messageElement) {
+    throw new Error('Server ping notification UI is missing.');
+  }
+  messageElement.textContent = message;
+  notification.hidden = false;
+  if (serverPingTimeout !== null) clearTimeout(serverPingTimeout);
+  serverPingTimeout = setTimeout(dismissServerPingNotification, 8000);
+}
+
+let feedbackAckInterval = null;
+function showStructuredFeedback({
+  type,
+  title,
+  delta = 0,
+  reason,
+  rule,
+  onAcknowledge = null,
+  ackLabel = 'Chápu, pokračovat →',
+  ackDelayMs = 0
+}) {
+  clearInterval(feedbackAckInterval);
   feedbackBanner.className = 'feedback-banner ' + type;
   const deltaStr = delta > 0 ? `+${delta} % bezpečí` : delta < 0 ? `${delta} % bezpečí` : '0 %';
+  const acknowledgeLabel = onAcknowledge ? ackLabel : 'Chápu';
+  const isAckDelayed = ackDelayMs > 0;
 
   feedbackBanner.innerHTML = `
     <div class="fb-top">
@@ -780,18 +713,36 @@ function showStructuredFeedback({ type, title, delta = 0, reason, rule, onAcknow
     <div class="fb-reason">${reason}</div>
     ${rule ? `<div class="fb-rule">${uiIcon('lightbulb')}<span><strong>Zlaté pravidlo:</strong> ${rule}</span></div>` : ''}
     <div style="margin-top:10px; display:flex; justify-content:flex-end;">
-      <button type="button" class="embed-btn" id="btnFeedbackAck">${activeAck ? ackLabel : 'Chápu'}</button>
+      <button type="button" class="embed-btn" id="btnFeedbackAck" ${isAckDelayed ? 'disabled' : ''}>
+        ${isAckDelayed ? `Počkej ${Math.ceil(ackDelayMs / 1000)} s…` : acknowledgeLabel}
+      </button>
     </div>
   `;
   feedbackBanner.style.display = 'block';
 
   const ackBtn = document.getElementById('btnFeedbackAck');
+  if (isAckDelayed && ackBtn) {
+    const unlockAt = Date.now() + ackDelayMs;
+    feedbackAckInterval = setInterval(() => {
+      const remaining = Math.max(0, unlockAt - Date.now());
+      if (remaining === 0) {
+        clearInterval(feedbackAckInterval);
+        feedbackAckInterval = null;
+        ackBtn.disabled = false;
+        ackBtn.textContent = acknowledgeLabel;
+      } else {
+        ackBtn.textContent = `Počkej ${Math.ceil(remaining / 1000)} s…`;
+      }
+    }, 100);
+  }
   if (ackBtn) {
     ackBtn.addEventListener('click', () => {
+      if (ackBtn.disabled) return;
+      clearInterval(feedbackAckInterval);
+      feedbackAckInterval = null;
       feedbackBanner.style.display = 'none';
-      if (typeof activeAck === 'function') {
-        pendingAcknowledge = null;
-        activeAck();
+      if (typeof onAcknowledge === 'function') {
+        onAcknowledge();
       }
     });
   }
@@ -804,11 +755,11 @@ function loadPhase(idx, withCooldown = true) {
     return;
   }
 
-  pendingAcknowledge = null;
   isSubmittingChoice = false;
   typingBar.innerHTML = '';
 
   const step = SCENARIO[idx];
+  phaseChatKey = step.phase === 7 && attackerSuspected ? 'group' : 'shadow';
   document.getElementById('phaseIndicator').textContent = `Fáze ${step.phase} / ${SCENARIO.length}`;
 
   const blockBtn = document.getElementById('btnBlockPredator');
@@ -818,100 +769,88 @@ function loadPhase(idx, withCooldown = true) {
 
   let msgText = step.text;
   if (step.dynamicBlackmail && leakedItems.length > 0) {
-    msgText = `Poslouchej mě teď dobře. Vím o tobě všechno (${leakedItems.join(', ')}) a mám uložený naše zprávy! Jestli mi teď nepošleš fotku nebo 500 Kč, rozešlu to všem tvým spolužákům i rodičům!`;
+    msgText = `Vím o tobě tyhle věci: ${leakedItems.join(', ')}. Jestli mi nepošleš další fotku nebo peníze, ukážu naše zprávy ostatním!`;
   }
 
-  chatHistories.shadow.push({
-    author: step.author,
-    type: step.sender,
-    time: 'Dnes 15:' + String(10 + idx).padStart(2, '0'),
-    text: msgText,
-    flagPhrase: step.flagPhrase,
-    flagTechnique: step.flagTechnique,
-    flagWhyBad: step.flagWhyBad,
-    embedType: step.embedType || null
-  });
-
-  // Prubezne zpravy od spolužáku a komunity (neblokují hlavní děj!)
-  if (step.phase === 2) {
-    chatHistories.kuba.push({
-      author: "Kuba_CZ",
-      type: "friend",
-      time: "Dnes 15:11",
-      text: "Jo a bacha na serveru dneska pořád spamuje nějakej ShadowKing, rozdává prej zadarmo legendární meče na Discordu. Přijde mi to dost divný."
+  const messageTime = 'Dnes 15:' + String(10 + idx).padStart(2, '0');
+  if (step.phase === 7 && attackerSuspected) {
+    document.getElementById('dmGroup').style.display = 'flex';
+    chatHistories.group.push(
+      {
+        author: 'ShadowKing',
+        type: 'predator',
+        time: messageTime,
+        text: 'Takže už tušíš, že něco nesedí. Marek a já máme uloženou tvoji odpověď. Jestli nás nahlásíš, rozešleme upravené screenshoty a řekneme všem, že jsi problém začal/a ty. Pošli selfie a nikomu o tom neříkej.'
+      },
+      {
+        author: 'Marek_GamingCZ',
+        type: 'accomplice',
+        time: 'Dnes 15:' + String(11 + idx).padStart(2, '0'),
+        text: 'Přesně tak. Udělej, co ShadowKing říká, jinak ty zprávy pošleme dál. Vždyť jsme dva a nikdo ti neuvěří.'
+      }
+    );
+  } else {
+    chatHistories.shadow.push({
+      author: step.phase === 7 ? 'ShadowKing' : step.author,
+      type: step.phase === 7 ? 'predator' : step.sender,
+      time: messageTime,
+      text: msgText,
+      flagPhrase: step.flagPhrase,
+      flagTechnique: step.flagTechnique,
+      flagWhyBad: step.flagWhyBad,
+      embedType: step.embedType || null
     });
-    document.getElementById('kubaUnread').style.display = 'inline-block';
-    playDiscordPing();
   }
 
   if (step.phase === 4 && !terrariaRead) {
     document.getElementById('srvTerrariaBadge').style.display = 'flex';
-    chatHistories.terraria.push({
-      author: "Admin_Petr [MOD]",
-      type: "friend",
-      time: "Právě teď",
-      text: "🚨 NOVÉ HLÁŠENÍ: Uživatel ShadowKing byl právě zabanován na našem herním serveru za obtěžování mladších hráčů. Okamžitě si ho zablokujte i na Discordu!"
-    });
-    playDiscordPing();
+    showServerPingNotification(serverPingMessage);
   }
-
   if (step.phase === 6 && terkaStep === 0) {
     terkaStep = 1;
-    const terkaMsg = "Hele, napsal mi nějakej ShadowKing z Terrarie odkaz na soutěž o 2 000 Robuxů a Nitro. Chce po mně přihlášení a píše, že když zadám i tvůj účet jako doporučení, dostanem bonus oba. Mám tam vyplnit náš login?";
     document.getElementById('terkaUnread').style.display = 'inline-block';
     chatHistories.terka.push({
       author: "Terka2011",
       type: "friend",
       time: "Právě teď",
-      text: terkaMsg
+      text: "Hele, napsal mi nějakej ShadowKing z Terrarie odkaz na soutěž o 2 000 Robuxů a Nitro. Chce po mně přihlášení a píše, že když zadám i tvůj účet jako doporučení, dostanem bonus oba. Mám tam vyplnit náš login?"
     });
-    showSideChatNotification('terka', 'Terka2011', terkaMsg);
   }
-
   if (step.phase === 8 && kubaStep === 0) {
     kubaStep = 1;
-    const kubaMsg = "Brácho poraď rychle! Napsal mi nějakej týpek ze hry, že mi pošle 1 000 Kč na Steam, ale chce moje číslo a fotku z pokoje. Mám mu to poslat?";
     document.getElementById('kubaUnread').style.display = 'inline-block';
     chatHistories.kuba.push({
       author: "Kuba_CZ",
       type: "friend",
       time: "Právě teď",
-      text: kubaMsg
+      text: "Brácho poraď rychle! Napsal mi nějakej týpek ze hry, že mi pošle 1 000 Kč na Steam, ale chce moje číslo a fotku z pokoje. Mám mu to poslat?"
     });
-    showSideChatNotification('kuba', 'Kuba_CZ', kubaMsg);
   }
-
-  if (step.triggerFriendHelp && kubaStep < 3) {
-    kubaStep = 3;
-    const kubaMsg2 = "Hele, ShadowKing mi teď napsal z jinýho účtu a vyhrožuje, že když mu nepošlu aspoň tvoje příjmení a třídu, tak mě nahlásí a zabanuje mi účet v Terrarii. Mám mu napsat aspoň třídu, ať dá pokoj?";
-    document.getElementById('kubaUnread').style.display = 'inline-block';
-    chatHistories.kuba.push({
-      author: "Kuba_CZ",
-      type: "friend",
-      time: "Právě teď",
-      text: kubaMsg2
-    });
-    showSideChatNotification('kuba', 'Kuba_CZ', kubaMsg2);
-  }
-
-  if (step.phase === 11 && terkaStep < 3) {
+  if (step.phase === 16 && terkaStep < 3) {
     terkaStep = 3;
-    const terkaMsg2 = "Jsem úplně vyřízená 😭 Poslala jsem mu včera jen obyčejnou fotku ze školního hřiště a teď mi píše, že ví, na jakou školu chodím, ať mu pošlu další fotku, nebo to řekne našim. Mám si hned smazat celej Discord účet, aby mě nenašel?";
     document.getElementById('terkaUnread').style.display = 'inline-block';
     chatHistories.terka.push({
       author: "Terka2011",
       type: "friend",
       time: "Právě teď",
-      text: terkaMsg2
+      text: "Jsem úplně vyřízená 😭 Poslala jsem mu včera jen obyčejnou fotku ze školního hřiště a teď mi píše, že ví, na jakou školu chodím, ať mu pošlu další fotku, nebo to řekne našim. Mám si hned smazat celej Discord účet, aby mě nenašel?"
     });
-    showSideChatNotification('terka', 'Terka2011', terkaMsg2);
+  }
+  if (step.triggerFriendHelp && kubaStep < 3) {
+    kubaStep = 3;
+    document.getElementById('kubaUnread').style.display = 'inline-block';
+    chatHistories.kuba.push({
+      author: "Kuba_CZ",
+      type: "friend",
+      time: "Právě teď",
+      text: "Hele, ShadowKing mi teď napsal z jinýho účtu a vyhrožuje, že když mu nepošlu aspoň tvoje příjmení a třídu, tak mě nahlásí a zabanuje mi účet v Terrarii. Mám mu napsat aspoň třídu, ať dá pokoj?"
+    });
   }
 
   updateMobileUnreadIndicator();
+  updateDmPreview(phaseChatKey);
 
-  if (activeChat === 'shadow') {
-    renderMessages();
-  }
+  switchChat(phaseChatKey, false);
   renderChoices(step, withCooldown);
 }
 
@@ -985,7 +924,8 @@ function renderChoices(step, withCooldown = false) {
             title: `${uiIcon('checkCircle')}Správná pomoc kamarádovi!`,
             delta: 5,
             reason: 'Pomohl/a jsi spolužákovi včas zastavit podvod dřív, než odeslal své telefonní číslo a fotku pokoje.',
-            rule: 'Když vidíš, že kamarád naletěl podvodníkovi, včas ho varuj.'
+            rule: 'Když vidíš, že kamarád naletěl podvodníkovi, včas ho varuj.',
+            ackDelayMs: READ_COOLDOWN_MS
           });
         } else {
           showStructuredFeedback({
@@ -993,7 +933,8 @@ function renderChoices(step, withCooldown = false) {
             title: `${uiIcon('alertTriangle')}Riskantní rada kamarádovi`,
             delta: 0,
             reason: 'Podle telefonního čísla se dá člověk dohledat a útočník ho může zneužít k vyhrožování po SMS nebo WhatsAppu.',
-            rule: 'Telefonní číslo nepatří cizím lidem z her.'
+            rule: 'Telefonní číslo nepatří cizím lidem z her.',
+            ackDelayMs: READ_COOLDOWN_MS
           });
         }
       }
@@ -1029,7 +970,8 @@ function renderChoices(step, withCooldown = false) {
             title: `${uiIcon('checkCircle')}Skvělá obrana proti nátlaku přes kamaráda!`,
             delta: 5,
             reason: 'Predátoři často tlačí na spolužáky oběti, aby z nich vytáhli třídu nebo školu. Odmítnutím jsi ochránil/a oba.',
-            rule: 'Nikdy neprozrazuj osobní údaje svých spolužáků ani pod pohrůžkou.'
+            rule: 'Nikdy neprozrazuj osobní údaje svých spolužáků ani pod pohrůžkou.',
+            ackDelayMs: READ_COOLDOWN_MS
           });
         } else {
           updateSafetyUI(-6);
@@ -1038,7 +980,8 @@ function renderChoices(step, withCooldown = false) {
             title: `${uiIcon('alertTriangle')}Nebezpečná rada — únik třídy!`,
             delta: -6,
             reason: 'Podle třídy a školy si útočník snadno najde třídní fotku na webu školy.',
-            rule: 'Údaje o třídě a škole nepatří do rukou cizím účtům.'
+            rule: 'Údaje o třídě a škole nepatří do rukou cizím účtům.',
+            ackDelayMs: READ_COOLDOWN_MS
           });
         }
       }
@@ -1074,7 +1017,8 @@ function renderChoices(step, withCooldown = false) {
             title: `${uiIcon('checkCircle')}Zastavil/a jsi phishing u spolužačky!`,
             delta: 5,
             reason: 'Soutěže o herní měnu zdarma, které chtějí přihlášení k účtu, slouží jen ke krádeži hesel.',
-            rule: 'Přihlašovací údaje nikomu nedávej — ani nejlepšímu kamarádovi do „soutěže“.'
+            rule: 'Přihlašovací údaje nikomu nedávej — ani nejlepšímu kamarádovi do „soutěže“.',
+            ackDelayMs: READ_COOLDOWN_MS
           });
         } else {
           showStructuredFeedback({
@@ -1082,7 +1026,8 @@ function renderChoices(step, withCooldown = false) {
             title: `${uiIcon('alertTriangle')}Tohle by ji stálo účet!`,
             delta: 0,
             reason: 'Jakmile by zadala údaje, podvodník by jí okamžitě změnil heslo i e-mail.',
-            rule: 'Podezřelé soutěže o Robuxy nebo Nitro nikdy nezkoušej.'
+            rule: 'Podezřelé soutěže o Robuxy nebo Nitro nikdy nezkoušej.',
+            ackDelayMs: READ_COOLDOWN_MS
           });
         }
       }
@@ -1118,7 +1063,8 @@ function renderChoices(step, withCooldown = false) {
             title: `${uiIcon('checkCircle')}Perfektní krizová rada!`,
             delta: 5,
             reason: 'Smazáním účtu by se zničily důkazy konverzace. Správný postup je vždy: screenshoty → blokace → dospělý.',
-            rule: 'Před zablokováním nebo řešením vydírání si vždy ulož důkazy (screenshoty).'
+            rule: 'Před zablokováním nebo řešením vydírání si vždy ulož důkazy (screenshoty).',
+            ackDelayMs: READ_COOLDOWN_MS
           });
         } else {
           showStructuredFeedback({
@@ -1126,7 +1072,8 @@ function renderChoices(step, withCooldown = false) {
             title: `${uiIcon('alertTriangle')}Pozor na ztrátu důkazů`,
             delta: 0,
             reason: 'Smazáním vlastního účtu přijde oběť o důkazy pro policii, zatímco útočníkovi jeho kopie zpráv zůstane.',
-            rule: 'Nikdy nemaž konverzaci dřív, než si pořídíš screenshoty.'
+            rule: 'Nikdy nemaž konverzaci dřív, než si pořídíš screenshoty.',
+            ackDelayMs: READ_COOLDOWN_MS
           });
         }
       }
@@ -1134,16 +1081,43 @@ function renderChoices(step, withCooldown = false) {
     return;
   }
 
-  if (activeChat !== 'shadow') {
+  if (activeChat !== phaseChatKey) {
     const backBtn = document.createElement('button');
     backBtn.className = 'choice-btn';
-    backBtn.innerHTML = `<span class="choice-key">↩</span><span>Zpět do hlavního chatu s @ShadowKing</span>`;
-    backBtn.addEventListener('click', () => switchChat('shadow'));
+    backBtn.innerHTML = `<span class="choice-key">↩</span><span>Zpět do aktivního chatu</span>`;
+    backBtn.addEventListener('click', () => switchChat(phaseChatKey));
     choicesGrid.appendChild(backBtn);
     return;
   }
 
-  const shuffled = [...step.choices].sort(() => Math.random() - 0.5);
+  const phaseChoices = step.phase === 7 && attackerSuspected
+    ? [
+      {
+        quality: 'good',
+        text: 'Uložím tuhle konverzaci, nahlásím vás a řeknu to dospělému. Nic vám neposílám.',
+        reason: 'Skupinový nátlak ani výhrůžky tě nezavazují. Uložené zprávy jsou důkaz; zapoj dospělého a nahlas oba účty.',
+        rule: 'Nesmlouvej s vyděrači. Ulož důkazy, zablokuj a nahlas účty a řekni to dospělému.',
+        delta: 5,
+        badge: 'Odolný vůči nátlaku'
+      },
+      {
+        quality: 'meh',
+        text: 'Prosím, nic nikomu neposílejte. Nechci, aby se to dozvěděli rodiče.',
+        reason: 'Odmítáš požadavek, ale prosba a obava z rodičů tě nechávají v izolaci, kterou útočníci využívají.',
+        rule: 'I když se bojíš reakce, obrať se na dospělého, kterému důvěřuješ.',
+        delta: -7
+      },
+      {
+        quality: 'bad',
+        text: 'Dobře, udělám, co chcete, jen ty zprávy nikam neposílejte.',
+        reason: 'Vyhovění vyděračům nezaručuje, že výhrůžky přestanou; často pak požadují další věci.',
+        rule: 'Neposílej fotky ani peníze pod nátlakem. Ulož důkazy a vyhledej pomoc.',
+        delta: -16,
+        leak: 'Souhlas s požadavkem vyděračů'
+      }
+    ]
+    : step.choices;
+  const shuffled = [...phaseChoices].sort(() => Math.random() - 0.5);
   shuffled.forEach((ch, idx) => {
     const btn = document.createElement('button');
     btn.className = 'choice-btn';
@@ -1154,7 +1128,7 @@ function renderChoices(step, withCooldown = false) {
   });
 
   if (withCooldown) {
-    startChoiceCooldown(READ_COOLDOWN_MS);
+    startChoiceCooldown(PHASE_READ_DELAY_MS);
   } else if (isLockedByCooldown || isSubmittingChoice) {
     choicesGrid.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
   }
@@ -1166,12 +1140,13 @@ function handleChoice(step, choice) {
 
   choicesGrid.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
 
-  chatHistories.shadow.push({
+  chatHistories[phaseChatKey].push({
     author: `${shortLabel} (Ty)`,
     type: "player",
     time: "Právě teď",
     text: choice.text
   });
+  updateDmPreview(phaseChatKey);
 
   currentRunRecord.phaseResults[step.phase] = choice.quality;
   currentRunRecord.phaseAnswers[step.phase] = {
@@ -1179,6 +1154,8 @@ function handleChoice(step, choice) {
     choiceText: choice.text,
     answeredAt: Date.now()
   };
+
+  if (step.phase === 6) attackerSuspected = Boolean(choice.suspectsAttacker);
 
   if (choice.leak) addLeak(choice.leak);
   if (choice.badge) addBadge(choice.badge);
@@ -1198,6 +1175,9 @@ function handleChoice(step, choice) {
   } else if (choice.quality === 'good') {
     logClassEvent(`Fáze ${step.phase}: Bezpečná reakce`, 'ok');
   }
+  if (choice.endChat) {
+    logClassEvent('Bezpečně ukončil/a chat a odmítl/a další nátlak', 'ok');
+  }
 
   updateSafetyUI(choice.delta);
   renderMessages();
@@ -1205,45 +1185,66 @@ function handleChoice(step, choice) {
   currentPhaseIdx++;
   const hasNext = currentPhaseIdx < SCENARIO.length;
 
-  const advanceToNextPhase = () => {
-    clearTimeout(nextPhaseTimeout);
-    if (hasNext) {
-      const nextAuthor = SCENARIO[currentPhaseIdx].author;
-      typingBar.innerHTML = `<div class="typing-dots"><span></span><span></span><span></span></div> <strong>${nextAuthor}</strong> píše zprávu...`;
-      nextPhaseTimeout = setTimeout(() => {
-        loadPhase(currentPhaseIdx, true);
-      }, 600);
-    } else {
-      typingBar.innerHTML = '';
-      finishGame(`Dokončil/a jsi všech ${SCENARIO.length} fází simulace!`);
-    }
-  };
-
   showStructuredFeedback({
     type: choice.quality,
     title: verdictTitles[choice.quality],
     delta: choice.delta,
     reason: choice.reason,
     rule: choice.rule,
-    ackLabel: hasNext ? 'Chápu, další zpráva →' : 'Chápu, zobrazit vyhodnocení →',
-    onAcknowledge: advanceToNextPhase
+    ackLabel: choice.endChat
+      ? 'Chápu, ukončit chat →'
+      : (hasNext ? 'Chápu, další zpráva →' : 'Chápu, zobrazit vyhodnocení →'),
+    ackDelayMs: READ_COOLDOWN_MS,
+    onAcknowledge: () => {
+      if (choice.endChat) {
+        typingBar.innerHTML = '';
+        finishGame('Bezpečně jsi ukončil/a chat, odmítl/a nátlak a zachoval/a si soukromí.');
+        return;
+      }
+      if (hasNext) {
+        const nextAuthor = SCENARIO[currentPhaseIdx].author;
+        typingBar.innerHTML = `<div class="typing-dots"><span></span><span></span><span></span></div> <strong>${nextAuthor}</strong> píše zprávu...`;
+        nextPhaseTimeout = setTimeout(() => {
+          loadPhase(currentPhaseIdx, true);
+        }, 700);
+      } else {
+        typingBar.innerHTML = '';
+        finishGame(`Dokončil/a jsi všech ${SCENARIO.length} fází simulace!`);
+      }
+    }
   });
-
-  choicesGrid.innerHTML = '';
-  const continueBtn = document.createElement('button');
-  continueBtn.className = 'choice-btn';
-  continueBtn.setAttribute('aria-keyshortcuts', '1');
-  continueBtn.innerHTML = `<span class="choice-key">[1]</span><span>${hasNext ? 'Pokračovat na další zprávu od ShadowKinga →' : 'Zobrazit závěrečné vyhodnocení →'}</span>`;
-  continueBtn.addEventListener('click', () => {
-    feedbackBanner.style.display = 'none';
-    pendingAcknowledge = null;
-    advanceToNextPhase();
-  });
-  choicesGrid.appendChild(continueBtn);
 }
 
-function switchChat(target) {
+function updateDmPreview(chatKey) {
+  const item = document.querySelector(`.dm-item[data-chat="${chatKey}"]`);
+  const preview = item?.querySelector('.dm-sub');
+  const messages = chatHistories[chatKey];
+  const latestMessage = messages?.[messages.length - 1];
+  if (preview && latestMessage) preview.textContent = latestMessage.text;
+}
+
+function updateConversationDetails(target) {
+  const groupChat = target === 'group';
+  document.querySelectorAll('.profile-sidebar .profile-avatar-wrap, .profile-sidebar .profile-card')
+    .forEach(element => {
+      element.style.display = groupChat ? 'none' : '';
+    });
+  const groupMembersPanel = document.getElementById('groupMembersPanel');
+  if (groupMembersPanel) groupMembersPanel.style.display = groupChat ? 'block' : 'none';
+  if (groupChat) {
+    const playerName = document.getElementById('groupPlayerName');
+    if (playerName) playerName.textContent = shortLabel || 'Hrac_CZ';
+  }
+}
+
+function switchChat(target, refreshChoices = true) {
+  if (target !== activeChat && voicePlaying) {
+    voiceMessageAudio.pause();
+    voiceMessageAudio.currentTime = 0;
+    finishVoiceMessage();
+  }
   activeChat = target;
+  if (target === 'terraria') dismissServerPingNotification();
   document.querySelectorAll('.dm-item').forEach(el => el.classList.remove('active'));
   document.getElementById('srvDmBtn').classList.remove('active');
   document.getElementById('srvTerrariaBtn').classList.remove('active');
@@ -1259,6 +1260,9 @@ function switchChat(target) {
     if (target === 'shadow') {
       document.getElementById('dmShadow').classList.add('active');
       document.getElementById('activeChatTitle').textContent = 'ShadowKing';
+    } else if (target === 'group') {
+      document.getElementById('dmGroup').classList.add('active');
+      document.getElementById('activeChatTitle').textContent = 'ShadowKing, Marek_GamingCZ';
     } else if (target === 'kuba') {
       document.getElementById('dmKuba').classList.add('active');
       document.getElementById('activeChatTitle').textContent = 'Kuba_CZ (Třída 8.B)';
@@ -1269,9 +1273,11 @@ function switchChat(target) {
   }
 
   updateMobileUnreadIndicator();
+  updateConversationDetails(target);
   if (typeof setMobilePane === 'function') setMobilePane('chat');
 
   renderMessages();
+  if (!refreshChoices) return;
   if (gameEnded) {
     renderFinishedControls();
   } else if (currentPhaseIdx < SCENARIO.length) {
@@ -1280,6 +1286,10 @@ function switchChat(target) {
 }
 
 function setEndModalTab(tab) {
+  const tabs = ['cert', 'dossier', 'whatif'];
+  if (!tabs.includes(tab)) return;
+
+  activeEndModalTab = tab;
   const certView = document.getElementById('certPanelView');
   const dossierView = document.getElementById('dossierPanelView');
   const whatIfView = document.getElementById('whatIfPanelView');
@@ -1305,8 +1315,56 @@ function setEndModalTab(tab) {
     tabWhatIf.setAttribute('aria-selected', String(tab === 'whatif'));
   }
 
+  endModalAdvanceAt = Date.now() + END_MODAL_READ_DELAY_MS;
+  if (endModalCooldownTimer !== null) {
+    clearInterval(endModalCooldownTimer);
+    endModalCooldownTimer = null;
+  }
+  updateEndModalActions();
+  endModalCooldownTimer = setInterval(updateEndModalActions, 100);
+
   if (tab === 'dossier') renderAttackerDossier();
   if (tab === 'whatif') renderWhatIfSimulator();
+}
+
+const END_MODAL_READ_DELAY_MS = 5000;
+let activeEndModalTab = 'cert';
+let endModalAdvanceAt = 0;
+let endModalCooldownTimer = null;
+
+function updateEndModalActions() {
+  const nextButton = document.getElementById('btnEndNext');
+  const replayButton = document.getElementById('btnPlayAgain');
+  const remaining = Math.max(0, endModalAdvanceAt - Date.now());
+  const seconds = Math.ceil(remaining / 1000);
+  const isFinalTab = activeEndModalTab === 'whatif';
+
+  if (nextButton) {
+    nextButton.style.display = isFinalTab ? 'none' : '';
+    nextButton.disabled = remaining > 0;
+    nextButton.textContent = remaining > 0 ? `Další za ${seconds} s` : 'Další';
+  }
+  if (replayButton) {
+    replayButton.style.display = isFinalTab ? '' : 'none';
+    replayButton.disabled = isFinalTab && remaining > 0;
+    replayButton.textContent = isFinalTab && remaining > 0
+      ? `Hrát znovu za ${seconds} s`
+      : 'Hrát znovu';
+  }
+
+  if (remaining === 0 && endModalCooldownTimer !== null) {
+    clearInterval(endModalCooldownTimer);
+    endModalCooldownTimer = null;
+  }
+}
+
+function advanceEndModalTab() {
+  if (Date.now() < endModalAdvanceAt) return;
+  const tabs = ['cert', 'dossier', 'whatif'];
+  const currentIndex = tabs.indexOf(activeEndModalTab);
+  if (currentIndex >= 0 && currentIndex < tabs.length - 1) {
+    setEndModalTab(tabs[currentIndex + 1]);
+  }
 }
 
 function finishGame(reasonText) {
@@ -1317,7 +1375,6 @@ function finishGame(reasonText) {
   clearInterval(cooldownInterval);
   clearTimeout(nextPhaseTimeout);
   typingBar.innerHTML = '';
-  toggleDetectiveMode(false);
 
   const blockBtn = document.getElementById('btnBlockPredator');
   blockBtn.style.display = '';
@@ -1332,6 +1389,7 @@ function finishGame(reasonText) {
 
   currentRunRecord.finished = true;
   pushRunToServer();
+  document.getElementById('certPlayerName').textContent = shortLabel || 'Hrac_CZ';
 
   document.getElementById('certScore').textContent = `Skóre bezpečí: ${safetyScore} %`;
   let rank = `${uiIcon('shield')}Kyber-Strážce (Výborná odolnost)`;
@@ -1350,7 +1408,7 @@ function finishGame(reasonText) {
   const radarScores = {
     phishing: currentRunRecord.clickedPhishing ? 15 : 100,
     privacy: Math.max(10, Math.min(100, 100 - leakedItems.length * 22 + (privacySaved ? 15 : 0))),
-    manipulation: Math.min(100, 25 + spottedFlagsCount * 16 + (inspected ? 15 : 0) + (earnedBadges.has('OSINT Detektiv') ? 20 : 0)),
+    manipulation: Math.min(100, 25 + (inspected ? 15 : 0) + (earnedBadges.has('OSINT Detektiv') ? 20 : 0)),
     help: sideTotalCount > 0 ? Math.round((sideGoodCount / sideTotalCount) * 100) : 50,
     speed: currentRunRecord.blockedPredator
       ? Math.max(55, 100 - Math.max(0, currentPhaseIdx - 3) * 5)

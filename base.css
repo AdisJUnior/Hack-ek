@@ -14,9 +14,8 @@
   --green: #23a55a;
   --yellow: #f0b232;
   --red: #f23f43;
-  --border-subtle: rgba(255, 255, 255, 0.06);
-  --font-main: "gg sans", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --border-subtle: #1f2023;
+  --font-main: 'gg sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
 * {
@@ -34,21 +33,20 @@ body {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  -webkit-font-smoothing: antialiased;
 }
 
-/* HORNI EDUKACNI BAR — PLOCHY, OSTRY, BEZ AI GRADIENTU */
+/* TOP EDUKACNI / HACKATHON BAR */
 .top-banner {
-  background: #1e1f22;
-  border-bottom: 1px solid #141517;
-  padding: 0 16px;
-  height: 48px;
+  background: linear-gradient(90deg, #18191c 0%, #242736 50%, #18191c 100%);
+  border-bottom: 1px solid #3f424b;
+  padding: 8px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   z-index: 30;
   flex-shrink: 0;
+  flex-wrap: wrap;
 }
 
 .brand-badge {
@@ -56,26 +54,40 @@ body {
   align-items: center;
   gap: 10px;
   font-weight: 700;
-  font-size: 13px;
-  color: #f2f3f5;
+  font-size: 14px;
+  color: #fff;
+}
+
+.brand-pill {
+  background: var(--blurple);
+  color: #fff;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
 }
 
 .room-pill {
-  background: #2b2d31;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  color: #b5bac1;
-  font-size: 11.5px;
-  font-weight: 500;
-  padding: 4px 9px;
-  border-radius: 4px;
+  background: #141517;
+  border: 1px solid #3b3e47;
+  color: #a5b4fc;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
+.room-pill:hover {
+  border-color: var(--blurple);
+}
+
 .sync-dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--yellow);
   display: inline-block;
@@ -83,31 +95,32 @@ body {
 
 .sync-dot.live {
   background: var(--green);
+  box-shadow: 0 0 6px var(--green);
 }
 
 .top-controls {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .safety-widget {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: #2b2d31;
-  padding: 4px 10px;
-  border-radius: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: #141517;
+  padding: 5px 12px;
+  border-radius: 8px;
+  border: 1px solid #2e3036;
   font-size: 12px;
-  color: #b5bac1;
 }
 
 .safety-bar-wrap {
-  width: 90px;
-  height: 6px;
-  background: #1e1f22;
-  border-radius: 2px;
+  width: 110px;
+  height: 8px;
+  background: #2b2d31;
+  border-radius: 99px;
   overflow: hidden;
 }
 
@@ -115,5 +128,32 @@ body {
   height: 100%;
   width: 100%;
   background: var(--green);
-  transition: width 0.25s ease, background-color 0.25s ease;
+  transition: width 0.35s ease, background-color 0.35s ease;
 }
+
+.mode-switch-btn {
+  background: #2b2d31;
+  color: #f2f3f5;
+  border: 1px solid #454954;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: 0.15s;
+}
+
+.mode-switch-btn:hover {
+  background: #383b42;
+  border-color: var(--blurple);
+}
+
+.mode-switch-btn.active-teacher {
+  background: var(--blurple);
+  border-color: var(--blurple);
+  color: #fff;
+}
+

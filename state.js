@@ -4,22 +4,22 @@
 let currentPhaseIdx = 0;
 let safetyScore = 100;
 let activeChat = 'shadow';
+let phaseChatKey = 'shadow';
 let leakedItems = [];
 let earnedBadges = new Set();
-let spottedFlagsCount = 0;
 let gameStarted = false;
 let gameEnded = false;
 let endReasonSummary = '';
 let kubaHelped = false;
+let kubaStep = 0;
+let terkaStep = 0;
 let terkaRead = false;
 let terrariaRead = false;
 let privacySaved = false;
-let detectiveMode = false;
-
-let kubaStep = 0;
-let terkaStep = 0;
+let attackerSuspected = false;
 
 const READ_COOLDOWN_MS = 3000;
+const PHASE_READ_DELAY_MS = 12000;
 let isLockedByCooldown = false;
 let isSubmittingChoice = false;
 let cooldownInterval = null;
@@ -105,7 +105,7 @@ function renderFinishedControls() {
         <strong>Konverzace uzavřena:</strong> ${endReasonSummary || 'Simulace dokončena.'}
       </div>
       <div style="display:flex; gap:8px;">
-        <button class="embed-btn" id="btnReopenCert">${uiIcon('award')}<span>Zobrazit Kyber-průkaz</span></button>
+        <button class="embed-btn" id="btnReopenCert">${uiIcon('award')}<span>Zobrazit Quizvy výsledky</span></button>
         <button class="embed-btn secondary" onclick="location.reload()">${uiIcon('refresh')}<span>Hrát znovu</span></button>
       </div>
     </div>
@@ -115,14 +115,17 @@ function renderFinishedControls() {
   });
 }
 
+const serverPingMessage = '⚠️ VAROVÁNÍ PRO VŠECHNY HRÁČE: Na serveru se pohybují podvodné účty (např. ShadowKing), které lákají mladší hráče na Discord pod záminkou rozdávání itemů a Discord Nitra. Nikam jim neposílejte fotky ani osobní údaje!';
+
 const chatHistories = {
   shadow: [],
+  group: [],
   kuba: [
     {
       author: "Kuba_CZ",
       type: "friend",
       time: "14:12",
-      text: "Čau, jdeš večer na Terrarii? Našel jsem mega dobrej seed s podzemním chrámem."
+      text: "Čau, jdeš večer na Terrarii? Našel jsem mega dobrej seed."
     }
   ],
   terka: [
@@ -130,7 +133,7 @@ const chatHistories = {
       author: "Terka2011",
       type: "friend",
       time: "13:40",
-      text: "Ahoj, nemáš prosím zápisky z přírodopisu? Zítra píšem tu písemku."
+      text: "Ahoj, nemáš prosím zápisky z přírodopisu?"
     }
   ],
   terraria: [
@@ -138,7 +141,7 @@ const chatHistories = {
       author: "Admin_Petr [MOD]",
       type: "friend",
       time: "Dnes 15:02",
-      text: "⚠️ VAROVÁNÍ PRO VŠECHNY HRÁČE: Na serveru se pohybují podvodné účty (např. ShadowKing), které lákají mladší hráče na Discord pod záminkou rozdávání itemů a Discord Nitra. Nikam jim neposílejte fotky ani osobní údaje!"
+      text: serverPingMessage
     }
   ]
 };

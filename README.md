@@ -1,6 +1,6 @@
-# KyberŠtít
+# Quizvy
 
-KyberŠtít is a Czech-language, 12-stage online-safety chat simulation. It runs with Node.js built-ins only; there are no packages to install.
+Quizvy is a Czech-language online-safety chat simulation. It runs with Node.js built-ins only; there are no packages to install. Add your logo as `Quizvy.png` in the project root to show it in the app.
 
 ## Run locally
 

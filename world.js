@@ -1,5 +1,4 @@
     let platformCacheMode = null;
-    let platformCacheGameType = null;
     let platformCacheWoolBlocks = null;
     let platformCacheWoolCount = -1;
     let activePlatformsCache = [];
@@ -9,7 +8,6 @@
     function updatePlatformCache() {
       const cacheIsValid =
         platformCacheMode === state.mode &&
-        platformCacheGameType === state.gameType &&
         platformCacheWoolBlocks === state.woolBlocks &&
         platformCacheWoolCount === state.woolBlocks.length;
       if (cacheIsValid) return;
@@ -17,15 +15,13 @@
       if (state.mode === "lobby" || state.mode === "searching" || state.mode === "chat") {
         activePlatformsCache = LOBBY_PLATFORMS;
       } else {
-        const baseIslands = state.gameType === "skywars" ? SKYWARS_ISLANDS : BEDWARS_ISLANDS;
         const woolPlatforms = state.woolBlocks.map(b => ({ x: b.x, y: b.y, w: 16, h: 16, kind: "wool" }));
-        activePlatformsCache = [...baseIslands, ...woolPlatforms];
+        activePlatformsCache = [...BEDWARS_ISLANDS, ...woolPlatforms];
       }
 
       solidPlatformsCache = activePlatformsCache.filter(p => p.kind !== "stone-ledge");
       occupiedCellsCache = new Set();
-      const islands = state.gameType === "skywars" ? SKYWARS_ISLANDS : BEDWARS_ISLANDS;
-      islands.forEach(island => {
+      BEDWARS_ISLANDS.forEach(island => {
         for (let x = island.x; x < island.x + island.w; x += 16) {
           for (let y = island.y; y < island.y + island.h; y += 16) {
             occupiedCellsCache.add(`${x},${y}`);
@@ -34,7 +30,6 @@
       });
       state.woolBlocks.forEach(block => occupiedCellsCache.add(`${block.x},${block.y}`));
       platformCacheMode = state.mode;
-      platformCacheGameType = state.gameType;
       platformCacheWoolBlocks = state.woolBlocks;
       platformCacheWoolCount = state.woolBlocks.length;
     }
@@ -124,13 +119,11 @@
 
     function anyEntityOverlapsCell(gx, gy) {
       if (entityOverlapsCell(state.player, gx, gy)) return true;
-      if (state.allies.some(a => entityOverlapsCell(a, gx, gy))) return true;
       if (state.enemies.some(e => entityOverlapsCell(e, gx, gy))) return true;
       return false;
     }
 
     function isNearBed(gx, gy, blockRadius = 3) {
-      if (state.gameType !== "bedwars") return false;
       const maxDist = blockRadius * 16;
       const nearBlue = state.beds.blueAlive &&
         Math.abs(gx - BLUE_BED_POS.x) <= maxDist &&
@@ -185,13 +178,13 @@
         if (woolIdx !== -1) {
           return { kind: "wool", index: woolIdx, x: gx, y: gy, valid: inReach };
         }
-        if (state.gameType === "bedwars" && state.beds.redAlive && gx === RED_BED_POS.x && gy === RED_BED_POS.y) {
+        if (state.beds.redAlive && gx === RED_BED_POS.x && gy === RED_BED_POS.y) {
           return { kind: "bed", x: RED_BED_POS.x, y: RED_BED_POS.y, valid: inReach };
         }
         return { kind: "invalid", x: gx, y: gy, valid: false };
       }
 
-      if (state.gameType === "bedwars" && state.beds.redAlive) {
+      if (state.beds.redAlive) {
         if (Math.hypot((RED_BED_POS.x + 8) - px, (RED_BED_POS.y + 8) - py) <= 48) {
           return { kind: "bed", x: RED_BED_POS.x, y: RED_BED_POS.y, valid: true };
         }
@@ -231,7 +224,7 @@
 
       const target = getTargetShearsTarget();
       if (!target || !target.valid) {
-        if (state.gameType === "bedwars" && state.beds.redAlive &&
+        if (state.beds.redAlive &&
           Math.hypot((p.x + 8) - (RED_BED_POS.x + 8), (p.y + 11) - (RED_BED_POS.y + 8)) <= 48) {
           spawnParticles(RED_BED_POS.x + 8, RED_BED_POS.y + 8, "#ff8787", 12);
           damageRedBed(5);
@@ -280,7 +273,7 @@
       state.player.attackCooldown = 16;
       state.player.swingTimer = 14;
 
-      if (state.gameType === "bedwars" && state.beds.redAlive) {
+      if (state.beds.redAlive) {
         const px = state.player.x + 8;
         const py = state.player.y + 11;
         const playerNearBed = Math.hypot(px - (RED_BED_POS.x + 8), py - (RED_BED_POS.y + 8)) <= 48;
@@ -330,7 +323,7 @@
       if (bot.hp > 0) return;
 
       const bedAlive = bot.team === "blue" ? state.beds.blueAlive : state.beds.redAlive;
-      if (state.gameType === "bedwars" && bedAlive) {
+      if (bedAlive) {
         bot.respawning = true;
         bot.respawnMs = RESPAWN_MS;
         bot.vx = 0;
@@ -341,9 +334,7 @@
         bot.eliminated = true;
         addLog(`${bot.name} byl definitivně vyřazen!`, "msg-sys");
         if (bot.team === "red" && state.enemies.every(e => e.eliminated)) {
-          const winnerLabel = state.gameType === "bedwars"
-            ? (state.teamSize === 2 ? "VYHRÁL MODRÝ TÝM (2v2)!" : "VYHRÁL JSI (1v1)!")
-            : "VYHRÁL JSI!";
+          const winnerLabel = "VYHRÁL JSI (1v1)!";
           endMatch("win", winnerLabel, "Všichni soupeři byli poraženi!");
         }
       }
@@ -353,7 +344,7 @@
       if (state.mode !== "match" || state.player.respawning) return;
       if (state.player.hp > 0) return;
 
-      if (state.gameType === "bedwars" && state.beds.blueAlive) {
+      if (state.beds.blueAlive) {
         state.player.respawning = true;
         state.player.respawnMs = RESPAWN_MS;
         state.player.vx = 0;
@@ -361,9 +352,7 @@
         state.player.isMoving = false;
         addLog("Padl jsi! Respawn za 3 sekundy...", "msg-sys");
       } else {
-        const winnerTitle = state.gameType === "bedwars"
-          ? (state.teamSize === 2 ? "VYHRÁL ČERVENÝ TÝM!" : `VYHRÁL ${state.currentBot}!`)
-          : `VYHRÁL ${state.currentBot}!`;
+        const winnerTitle = `VYHRÁL ${state.currentBot}!`;
         endMatch("lose", winnerTitle, "Byl jsi vyřazen ze hry.");
       }
     }
@@ -385,10 +374,8 @@
       state.player.eliminated = false;
     }
 
-    function queueMatch(selectedGame, teamSize = 1) {
+    function queueMatch() {
       if (state.mode !== "lobby" || state.externalInviteStarted || requiresLandscape()) return;
-      state.gameType = selectedGame;
-      state.teamSize = teamSize;
       state.mode = "searching";
       state.searchMs = 1800;
       modal.classList.remove("open");
@@ -401,7 +388,7 @@
       addLog(`[${getModeLabel()}] Hledám hráče...`, "msg-sys");
     }
 
-    function beginCountdown(selectedGame) {
+    function beginCountdown() {
       state.mode = "countdown";
       state.countdownValue = 3;
       state.countdownMs = 1000;
@@ -413,55 +400,34 @@
       state.woolBlocks = [];
       state.particles = [];
 
-      if (selectedGame === "skywars") {
-        const [enemyName] = pickDistinctNames(1, [state.currentBot]);
-        state.currentBot = enemyName;
-        state.player = { x: 56, y: 170, vx: 0, vy: 0, facing: 1, grounded: true, isMoving: false, hp: 20, maxHp: 20, attackCooldown: 0, swingTimer: 0, hurtTimer: 0, respawning: false, respawnMs: 0, eliminated: false };
-        state.allies = [];
-        state.enemies = [createBot(enemyName, 408, 170, "red", 408, 170)];
-        addLog(`Protihráč nalezen: ${enemyName}! Start za 3...`, "msg-sys");
-      } else if (state.teamSize === 1) {
-        const [enemyName] = pickDistinctNames(1, [state.currentBot]);
-        state.currentBot = enemyName;
-        state.player = { x: 64, y: 266, vx: 0, vy: 0, facing: 1, grounded: true, isMoving: false, hp: 20, maxHp: 20, attackCooldown: 0, swingTimer: 0, hurtTimer: 0, respawning: false, respawnMs: 0, eliminated: false };
-        state.allies = [];
-        state.enemies = [createBot(enemyName, 540, 266, "red", 540, 266)];
-        addLog(`BedWars 1v1: Ty vs ${enemyName}! Start za 3...`, "msg-sys");
-      } else {
-        const [allyName, red1, red2] = pickDistinctNames(3);
-        state.currentBot = red1;
-        state.player = { x: 64, y: 266, vx: 0, vy: 0, facing: 1, grounded: true, isMoving: false, hp: 20, maxHp: 20, attackCooldown: 0, swingTimer: 0, hurtTimer: 0, respawning: false, respawnMs: 0, eliminated: false };
-        state.allies = [createBot(allyName, 96, 266, "blue", 96, 266)];
-        state.enemies = [
-          createBot(red1, 520, 266, "red", 520, 266),
-          createBot(red2, 560, 266, "red", 560, 266)
-        ];
-        addLog(`BedWars 2v2: Ty + ${allyName} vs ${red1} + ${red2}! Start za 3...`, "msg-sys");
-      }
+      const attackerMatch = (state.gamesPlayed + 1) % 2 === 0;
+      const [enemyName] = pickDistinctNames(1, [state.currentBot]);
+      state.currentBot = enemyName;
+      state.player = { x: 64, y: 266, vx: 0, vy: 0, facing: 1, grounded: true, isMoving: false, hp: 20, maxHp: 20, attackCooldown: 0, swingTimer: 0, hurtTimer: 0, respawning: false, respawnMs: 0, eliminated: false };
+      state.enemies = [createBot(enemyName, 540, 266, "red", 540, 266)];
 
-      assignBotFightingStyles([...state.allies, ...state.enemies]);
+      assignBotFightingStyles(state.enemies, attackerMatch);
+      const attackerNotice = attackerMatch ? " Pozor: je to silnější útočník!" : "";
+      addLog(`BedWars 1v1: Ty vs ${enemyName}!${attackerNotice} Start za 3...`, "msg-sys");
       renderHotbar();
       updateHud();
     }
 
-    function startLiveMatch(selectedGame) {
+    function startLiveMatch() {
       state.mode = "match";
+      state.cameraIntroStartedAt = performance.now();
       state.matchSecondsLeft = MAX_MATCH_SECONDS;
       state.matchElapsedMs = 0;
+      renderHotbar();
       updateHud();
 
-      if (selectedGame === "bedwars") {
-        addLog(`[${getModeLabel()}] CÍL: Znič červenou postel, potom poraz soupeře. Chraň modrou postel – umožňuje respawn.`, "msg-sys");
-      } else {
-        addLog(`[SKYWARS 1v1] CÍL: Vlnou [2] přemosti ostrovy a poraz ${state.currentBot}. Nespadni do voidu!`, "msg-sys");
-      }
+      addLog(`[${getModeLabel()}] CÍL: Znič červenou postel, potom poraz soupeře. Chraň modrou postel – umožňuje respawn.`, "msg-sys");
     }
 
     function endMatch(outcome, winnerTitle, reasonText) {
       if (state.mode !== "match") return;
       state.gamesPlayed += 1;
       state.enemies.forEach(e => state.pastOpponents.push(e.name));
-      state.allies.forEach(a => state.pastOpponents.push(a.name));
 
       const color = outcome === "win" ? "#63e694" : (outcome === "lose" ? "#ff4d6d" : "#ffd166");
       state.roundResult = { title: winnerTitle, subtitle: reasonText, color, outcome };
@@ -477,14 +443,15 @@
     function finishRoundOverTransition() {
       state.woolBlocks = [];
       state.particles = [];
-      state.allies = [];
       state.enemies = [];
       resetPlayerToLobbyPos();
 
       const uniqueNames = [...new Set(state.pastOpponents)];
       const chosenBot = uniqueNames[Math.floor(Math.random() * uniqueNames.length)] || BOT_NAMES[0];
 
-      const triggerPredator = state.gamesPlayed === 2 || (state.gamesPlayed >= 3 && Math.random() < 0.5);
+      const triggerPredator = state.gamesPlayed === 2
+        ? Math.random() < 0.5
+        : state.gamesPlayed >= 3;
 
       if (triggerPredator) {
         beginPredatorChat(chosenBot);

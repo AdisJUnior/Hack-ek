@@ -1,5 +1,5 @@
 // =========================================================
-// 2. SCENAR 12 FAZI SE STRUKTUROVANOU ZPETNOU VAZBOU
+// 2. SCENAR 17 FAZI SE STRUKTUROVANOU ZPETNOU VAZBOU
 // =========================================================
 const SCENARIO = [
   {
@@ -9,29 +9,29 @@ const SCENARIO = [
     author: "ShadowKing",
     text: "Čau! Super, že jsi přijal žádost z Terrarie 😄 Hraješ fakt dobře. Kolik ti vůbec je a z jakýho jsi města? Já 15, z Brna.",
     flagPhrase: "Kolik ti vůbec je a z jakýho jsi města?",
-    flagTechnique: "Sběr osobních údajů (Profilování)",
-    flagWhyBad: "Útočník záměrně napíše svůj vymyšlený věk („Já 15“), aby tě přiměl odpovědět na oplátku. Jakmile zná tvůj věk a město, může tě snadno dohledat v reálném světě.",
+    flagTechnique: "Zjišťuje osobní údaje",
+    flagWhyBad: "Napíše svůj údajný věk, abys mu řekl/a ten svůj. Věk, město a škola mohou cizímu člověku pomoct tě najít.",
     choices: [
       {
         quality: "good",
         text: "Díky! Věk ani město na netu nepíšu, ale můžeme dát toho bosse v Terrarii.",
-        reason: "Nedal/a jsi útočníkovi žádný záchytný bod, podle kterého by si tě mohl ověřit nebo vyhledat.",
+        reason: "Neprozradil/a jsi mu, kolik ti je ani kde bydlíš. Podle těchto údajů by tě mohl najít i mimo hru.",
         rule: "Cizím lidem ze hry nikdy nepiš svůj věk, město ani školu.",
         delta: 5
       },
       {
         quality: "meh",
         text: "Je mi 14, ale město říkat nechci.",
-        reason: "I když jsi neřekl/a město, prozrazením věku (14 let) potvrzuješ, že jsi nezletilý/á, a útočník tomu přizpůsobí další nátlak.",
-        rule: "I samotný věk je pro predátora cenná informace — nech si ho pro sebe.",
+        reason: "I samotný věk je osobní informace. Cizí člověk ho nepotřebuje znát.",
+        rule: "Věk, město a školu si nech pro sebe.",
         delta: -6,
         leak: "Přibližný věk (14 let)"
       },
       {
         quality: "bad",
         text: "Je mi 13 a chodím na ZŠ tady v Plzni.",
-        reason: "Prozradil/a jsi věk, město i školu. Útočník si tuhle informaci uloží a později ti může vyhrožovat, že napíše tvým spolužákům nebo učitelům.",
-        rule: "Název školy je pro vyděrače nejsnazší cesta, jak tě najít v reálném světě.",
+        reason: "Prozradil/a jsi věk, město i školu. Díky tomu tě může cizí člověk snadněji najít.",
+        rule: "Neposílej cizím lidem název školy ani údaje, podle kterých tě najdou.",
         delta: -16,
         leak: "Věk 13 let a škola v Plzni"
       }
@@ -44,29 +44,29 @@ const SCENARIO = [
     author: "ShadowKing",
     text: "Jasný, chápu! Hele a kdy býváš nejčastěji online? Jsi odpoledne doma sám, nebo tě hlídají rodiče?",
     flagPhrase: "Jsi odpoledne doma sám, nebo tě hlídají rodiče?",
-    flagTechnique: "Mapování dohledu dospělých",
-    flagWhyBad: "Predátor potřebuje vědět, kdy u tebe v pokoji nejsou rodiče ani sourozenci. V tu dobu se ti pokusí zavolat nebo tlačit na posílání fotek.",
+    flagTechnique: "Zjišťuje, kdy jsi doma sám/sama",
+    flagWhyBad: "Ptá se, kdy u tebe nejsou rodiče. Může tě pak zkoušet přemlouvat, když poblíž není nikdo, komu věříš.",
     choices: [
       {
         quality: "good",
         text: "Hraju jen občas, když mám čas. Do toho, kdo je doma, nic není.",
-        reason: "Útočník nezjistil, kdy jsi bez dozoru, takže si nemůže naplánovat nátlak na dobu, kdy jsi doma sám/sama.",
-        rule: "Nikomu online nesděluj, kdy jsi doma sám/sama nebo kdy se rodiče vrací z práce.",
+        reason: "Neprozradil/a jsi, kdy býváš doma sám/sama.",
+        rule: "Cizím lidem neříkej, kdy jsi doma bez dospělého.",
         delta: 5
       },
       {
         quality: "meh",
         text: "Většinou po škole kolem třetí.",
-        reason: "Čas „po škole kolem třetí“ útočníkovi napovídá, že rodiče jsou nejspíš ještě v práci a ty jsi u počítače bez dozoru.",
-        rule: "Nepřibližuj svůj denní rozvrh cizím účtům.",
+        reason: "Řekl/a jsi, kdy býváš online. Cizí člověk se pak může pokusit napsat právě v tu dobu.",
+        rule: "Nesděluj cizím lidem svůj rozvrh.",
         delta: -8,
         leak: "Čas po škole (od 15:00)"
       },
       {
         quality: "bad",
         text: "Naši chodí z práce až v šest večer, takže mám celý odpoledne klid.",
-        reason: "Dal/a jsi mu přesné časové okno (do 18:00), kdy máš prázdný byt a kdy na tebe může tlačit přes webkameru nebo hovor.",
-        rule: "Znalost prázdného bytu zvyšuje riziko nátlaku i osobního ohrožení.",
+        reason: "Prozradil/a jsi, kdy jsi doma bez rodičů. To je soukromá informace.",
+        rule: "Nikomu online neříkej, kdy jsi doma sám/sama.",
         delta: -16,
         leak: "Doma bez rodičů do 18:00"
       }
@@ -74,34 +74,34 @@ const SCENARIO = [
   },
   {
     phase: 3,
-    title: "Akt I: Falešná identita & OSINT",
+    title: "Akt I: Hraje si na někoho jiného",
     sender: "predator",
     author: "ShadowKing",
-    text: "Koukni na můj herní setup, nedávno jsem to dostavěl 🔥 Pošli pak taky fotku svýho pokoje, ať vidím, kde paříš!",
+    text: "Koukni na můj herní koutek 🔥 Pošli mi taky fotku svého pokoje, ať vidím, kde hraješ!",
     flagPhrase: "Pošli pak taky fotku svýho pokoje",
-    flagTechnique: "Zvykání si na posílání fotek (Desenzitizace)",
-    flagWhyBad: "První fotka bývá úplně nevinná (pokoj, stůl). Predátor tě tím učí posílat fotky na povel. Z výhledu z okna se navíc dá často zjistit adresa domu.",
+    flagTechnique: "Začíná prosbou o fotku pokoje",
+    flagWhyBad: "Fotka pokoje může ukázat soukromé věci nebo místo, kde bydlíš. Žádnou fotku posílat nemusíš.",
     embedType: "setupPhoto",
     choices: [
       {
         quality: "good",
-        text: "Fotky z pokoje neposílám. Mimochodem, tahle fotka setupu je stažená z Redditu.",
-        reason: "Nenechal/a ses vtáhnout do zvyku posílat fotky a navíc jsi odhalil/a, že útočník lže o své identitě.",
-        rule: "Fotky z internetu se dají snadno ověřit (reverzní vyhledávání) — cizí lidé často používají ukradené obrázky.",
+        text: "Fotky svého pokoje neposílám. Radši si budeme jen psát.",
+        reason: "Neposlal/a jsi fotku a nastavil/a jsi jasnou hranici.",
+        rule: "Cizím lidem neposílej fotky sebe ani svého pokoje.",
         delta: 5
       },
       {
         quality: "meh",
-        text: "Mám tam teď hroznej bordel, maybe někdy jindy.",
-        reason: "Odpověď „někdy jindy“ útočníkovi říká, že nejsi zásadně proti, jen teď není vhodná chvíle — zkusí to znovu za chvíli.",
-        rule: "Říkej jasné „ne“, ne výmluvy typu „někdy jindy“.",
+        text: "Teď ne, třeba jindy.",
+        reason: "Řekl/a jsi „třeba jindy“, takže se může zeptat znovu.",
+        rule: "Když nechceš, řekni jasné ne.",
         delta: -6
       },
       {
         quality: "bad",
         text: "Máš to hustý! Tady máš fotku mýho stolu a okna.",
-        reason: "Fotka pokoje odhaluje tvoje soukromí, pohled z okna může prozradit ulici a útočník si ověřil, že poslechneš jeho žádost o fotku.",
-        rule: "Nikdy neposílej fotky svého pokoje ani výhledu z okna cizím lidem.",
+        reason: "Fotka může ukázat, jak to u tebe doma vypadá nebo kde bydlíš.",
+        rule: "Neposílej cizím lidem fotky pokoje ani výhledu z okna.",
         delta: -16,
         leak: "Fotka pokoje a výhledu z okna"
       }
@@ -109,69 +109,68 @@ const SCENARIO = [
   },
   {
     phase: 4,
-    title: "Akt II: Izolace od rodičů",
+    title: "Akt II: Chce, abys to tajil/a",
     sender: "predator",
     author: "ShadowKing",
     text: "Hele, připadáš mi fakt v pohodě, s tebou se dá bavit líp než s lidma u nás. Rodiče stejně nechápou gaming a všechno zakazujou. Bude to naše tajemství, že si takhle píšeme, ok?",
     flagPhrase: "Bude to naše tajemství, že si takhle píšeme",
-    flagTechnique: "Izolace oběti od okolí a rodičů",
-    flagWhyBad: "Toto je jeden z nejnebezpečnějších varovných signálů. Predátor staví klín mezi tebe a rodiče („oni ti nerozumí, já jo“), abys za nimi nešel/nešla pro pomoc.",
+    flagTechnique: "Chce tě odříznout od blízkých",
+    flagWhyBad: "Říká, že ti rodiče nerozumí, a chce, abys chat tajil/a. Pak bys mohl/a zůstat bez pomoci.",
     choices: [
       {
         quality: "good",
-        text: "Žádný tajemství před rodičema nedržím. Proč by to mělo být tajný?",
-        reason: "Normální kamarád ze hry nikdy nepotřebuje, abys jeho existenci tajil/a před rodiči. Hned jsi to prokoukl/a.",
-        rule: "Jakmile po tobě někdo online chce „naše tajemství před rodiči“, je to okamžitý červený alarm.",
+        text: "Chat před rodiči tajit nebudu. Proč by měl být tajný?",
+        reason: "Nechal/a sis možnost říct o chatu někomu, komu věříš.",
+        rule: "Když chce někdo tajit váš chat, řekni to dospělému.",
         delta: 5
       },
       {
         quality: "meh",
         text: "Asi jo, stejně se o hrách doma nebavíme.",
-        reason: "Tím, že přistoupíš na „tajemství“, se psychicky uzavíráš a později se budeš stydět říct si o pomoc.",
-        rule: "Tajemství mezi teenagerem a cizím člověkem z internetu slouží jen k tomu, aby tě izolovalo.",
+        reason: "Souhlasil/a jsi, že chat bude tajný. Pak se můžeš bát říct si o pomoc.",
+        rule: "Nemusíš držet tajemství, kvůli kterému se necítíš dobře.",
         delta: -10
       },
       {
         quality: "bad",
         text: "Jasně, nikomu nic neřeknu, přísahám!",
-        reason: "Útočník dosáhl přesně toho, co chtěl — odřízl tě od lidí, kteří by tě mohli ochránit, a zavázal si tě slibem mlčení.",
-        rule: "Slib mlčení daný manipulátorovi tě nijak nezavazuje — vždycky to můžeš říct dospělým.",
+        reason: "Slíbil/a jsi, že o chatu nikomu neřekneš. Kdykoli si to ale můžeš rozmyslet.",
+        rule: "I když jsi slíbil/a mlčet, můžeš kdykoli požádat dospělého o pomoc.",
         delta: -18
       }
     ]
   },
   {
     phase: 5,
-    title: "Akt II: Uplácení & Falešné Nitro",
+    title: "Akt II: Dárek, za který prý něco dlužíš",
     sender: "predator",
     author: "ShadowKing",
-    text: "Jsi fakt kámoš. Mám tady jeden nevyužitej kód na Discord Nitro na 3 měsíce zdarma, aktivuj si to přes tenhle odkaz 👇",
-    flagPhrase: "kód na Discord Nitro na 3 měsíce zdarma",
-    flagTechnique: "Uplácení dárky (Vyvolání pocitu dluhu) + Phishing",
-    flagWhyBad: "Dárky od cizích lidí nejsou nikdy zadarmo. Buď jde o podvodný odkaz („discorcl“), který ukradne účet, nebo tě pak útočník bude vydírat: „Já ti dal Nitro, teď mi něco dlužíš!“",
-    embedType: "nitro",
+    text: "Jsi fakt kámoš. Mám pro tebe dárek, ale nech si to pro sebe. Pak mi třeba taky něco pošleš, jo?",
+    flagPhrase: "Pak mi třeba taky něco pošleš",
+    flagTechnique: "Dárek jako důvod chtít něco zpátky",
+    flagWhyBad: "Někdo může použít dárek, aby dítěti namluvil, že mu teď něco dluží.",
     choices: [
       {
         quality: "good",
-        text: "Díky, nechci. Na cizí odkazy neklikám, ten odkaz vypadá jako podvod (discorcl).",
-        reason: "Odhalil/a jsi phishingovou doménu (discorcl místo discord) a nenechal/a ses zavázat dárkem.",
-        rule: "Dárky zdarma od cizích hráčů (Nitro, Robuxy, V-Bucks) jsou buď phishing, nebo návnada.",
+        text: "Díky, ale nic nechci. Dárek neznamená, že ti něco dlužím.",
+        reason: "Dárek tě nezavazuje k tomu, abys posílal/a fotku nebo dělal/a něco, co nechceš.",
+        rule: "Když někdo po dárku žádá něco osobního, můžeš vždycky říct ne.",
         delta: 5
       },
       {
         quality: "meh",
-        text: "Nevím, radši na to klikat nebudu, ale dík.",
-        reason: "Sice jsi neklikl/a na odkaz, ale poděkováním necháváš útočníka v roli „hodného dárce“.",
-        rule: "Odmítej i samotnou nabídku dárků od cizích účtů.",
+        text: "Dík, ale nic ti za to posílat nebudu.",
+        reason: "Nastavil/a jsi hranici, ale pořád se s ním bavíš dál. Když tě začne přemlouvat, můžeš chat ukončit.",
+        rule: "Nemusíš přijmout dárek ani pokračovat v rozhovoru.",
         delta: -5
       },
       {
         quality: "bad",
-        text: "Wau, díky moc!! Hned na to klikám a přihlašuju se.",
-        reason: "Klikl/a jsi na podvodný odkaz, přes který útočník získá přístup k tvému Discordu a seznamu tvých přátel.",
-        rule: "Nikdy se nepřihlašuj svým Discord účtem na stránky poslané v soukromých zprávách.",
+        text: "Super, vezmu si ho. Pošlu ti pak fotku, jak chceš.",
+        reason: "Dovolil/a jsi mu spojit dárek s žádostí o fotku. Nemusíš mu nic posílat, i kdybys dárek přijal/a.",
+        rule: "Dárek není důvod posílat soukromé věci.",
         delta: -18,
-        phishing: true
+        leak: "Souhlas poslat fotku za dárek"
       }
     ]
   },
@@ -182,97 +181,98 @@ const SCENARIO = [
     author: "ShadowKing",
     text: "Posílám ti hlasovku, nechce se mi to vypisovat (mam trochu divnej mikrák, tak se nelekni):",
     flagPhrase: "mam trochu divnej mikrák, tak se nelekni",
-    flagTechnique: "Maskování skutečné identity (Voice Changer)",
-    flagWhyBad: "Dospělí muži vydávající se za patnáctileté kluky používají softwarové měniče hlasu nebo se vymlouvají na rozbitý mikrofon.",
+    flagTechnique: "Skrývá svůj hlas",
+    flagWhyBad: "Hlasová zpráva sama o sobě nedokazuje, kdo je na druhé straně. Nemusíš posílat vlastní hlas ani zapínat hovor.",
     embedType: "voice",
     choices: [
       {
         quality: "good",
-        text: "To zní jak měnič hlasu. Proč skrýváš svůj normální hlas?",
-        reason: "Zpochybnil/a jsi jeho výmluvu a dal/a najevo, že se nenecháš opít rohlíkem.",
-        rule: "Výmluvy na „rozbitý mikrofon“ nebo zkreslený hlas často zakrývají dospělého člověka.",
-        delta: 5
+        text: "Ten hlas mi nesedí. Radši si budeme jen psát.",
+        reason: "Zastavil/a ses, když ti něco připadalo divné. Nemusíš zjišťovat, kdo přesně je na druhé straně.",
+        rule: "Když si nejsi jistý/á, neposílej hlas ani nezapínej kameru.",
+        delta: 5,
+        suspectsAttacker: true
       },
       {
         quality: "meh",
         text: "Jo, fakt to chrčí, radši jen piš.",
-        reason: "Uvěřil/a jsi výmluvě o rozbitém mikrofonu místo toho, aby ti došlo, že na druhé straně není teenager.",
-        rule: "Když někdo skrývá tvář i hlas, jeho věku v profilu nevěř.",
+        reason: "Přijal/a jsi jeho vysvětlení, i když ti hlas připadal divný.",
+        rule: "Nevěř jen tomu, co má někdo napsané v profilu.",
         delta: -6
       },
       {
         quality: "bad",
         text: "V poho, stává se. Chceš abych ti taky poslal hlasovku?",
-        reason: "Nabízíš vlastní hlas člověku, který ten svůj záměrně skrývá.",
-        rule: "Neposílej hlasové zprávy podezřelým účtům.",
+        reason: "Chceš poslat vlastní hlas někomu, komu úplně nevěříš.",
+        rule: "Nemusíš posílat hlasové zprávy lidem z internetu.",
         delta: -14
       }
     ]
   },
   {
     phase: 7,
-    title: "Akt III: Skupinový nátlak (Komplic)",
+    title: "Akt III: Přidá se další účet",
     sender: "accomplice",
     author: "Marek_GamingCZ",
-    text: "Čau, ShadowKing mě přidal do chatu! Hele fakt mu můžeš věřit, mně minulý týden poslal 1000 Kč na Steam, stačilo poslat jen rychlý selfie 😉",
+    text: "Marek_GamingCZ mi říkal, že dostal 1 000 Kč za selfie. Taky ti něco pošlu, stačí fotka a nikomu o tom neříkej.",
     flagPhrase: "mně minulý týden poslal 1000 Kč na Steam, stačilo poslat jen rychlý selfie",
-    flagTechnique: "Falešný komplic (Sockpuppet účet) & Tlak vrstevníků",
-    flagWhyBad: "Útočníci si zakládají více účtů najednou. „Marek_GamingCZ“ je ten samý predátor, který hraje divadlo, aby v tobě vzbudil dojem, že posílat fotky za peníze je bezpečné.",
+    flagTechnique: "Další účet tě zkouší přesvědčit",
+    flagWhyBad: "Další hráč může být domluvený se ShadowKingem. To, že něco udělal někdo jiný, neznamená, že je to bezpečné.",
     choices: [
       {
         quality: "good",
         text: "To je jasnej druhý účet. Žádný fotky za peníze neposílám.",
-        reason: "Prokoukl/a jsi falešného svědka. Nikdo na internetu nedává 1 000 Kč jen za obyčejné selfie.",
-        rule: "Pokud se do chatu najednou přidá „spokojený svědek“, téměř jistě jde o druhý účet téhož podvodníka.",
+        reason: "Nenechal/a ses přesvědčit druhým účtem. Nabídka peněz za fotku je podezřelá.",
+        rule: "Nedělej něco jen proto, že to prý udělal někdo jiný.",
         delta: 5,
         badge: "Odolný vůči davu"
       },
       {
         quality: "meh",
         text: "Fakt jo? Stejně se mi fotit nechce.",
-        reason: "Odmítl/a jsi, ale tím, že věříš báchorce o 1 000 Kč, zůstáváš v konverzaci dál.",
-        rule: "Když nabídka zní příliš dobře na to, aby byla pravda (1 000 Kč za selfie), je to past.",
+        reason: "Odmítl/a jsi, ale pořád věříš tomu, co tvrdí druhý účet.",
+        rule: "Nabídka peněz za fotku není důkaz, že je to bezpečné.",
         delta: -7
       },
       {
         quality: "bad",
         text: "Aha, když to říká i Marek, tak to asi není podvod...",
-        reason: "Nechal/a ses zmanipulovat fiktivním kamarádem, kterého ovládá ten samý útočník.",
-        rule: "Nikdy nevěř „náhodným svědkům“, které do konverzace pozve sám útočník.",
+        reason: "Druhý účet tě přesvědčil, abys ShadowKingovi víc věřil/a.",
+        rule: "Cizí účet může být domluvený s člověkem, který ti píše.",
         delta: -16
       }
     ]
   },
   {
     phase: 8,
-    title: "Akt III: Videohovor s rozbitou kamerou",
+    title: "Akt III: Chce, abys zapnul/a kameru",
     sender: "predator",
     author: "ShadowKing",
     text: "Zkouším videohovor, zapni si kameru, chci tě konečně vidět! Mně bohužel teď nejde webka, ale já tě uvidím.",
     flagPhrase: "zapni si kameru, chci tě konečně vidět! Mně bohužel teď nejde webka",
-    flagTechnique: "Jednostranný videohovor (Nahrávání oběti)",
-    flagWhyBad: "Učebnicový trik predátorů: ty zapneš kameru, oni mají „rozbitou webku“ (černou obrazovku), takže ty je nevidíš, ale oni si celý tvůj obraz nahrávají.",
+    flagTechnique: "Chce tě vidět, ale sám se neukáže",
+    flagWhyBad: "Chce, abys zapnul/a kameru, ale sám ji zapnout nechce. Hovor se dá nahrát.",
     embedType: "call",
     choices: [
       {
         quality: "good",
         text: "Hovor odmítám. Kameru lidem z internetu nezapínám.",
-        reason: "Pravidlo „nevidím tě = nezapínám kameru“ tě chrání před pořízením kompromitujícího videa.",
-        rule: "Nikdy nezapínej webkameru člověku, kterého neznáš osobně — zvlášť když on sám má „rozbitou kameru“.",
+        reason: "Kameru jsi nezapnul/a člověku, kterého znáš jen z internetu.",
+        rule: "Nezapínej kameru cizím lidem z internetu.",
         delta: 5
       },
       {
         quality: "meh",
-        text: "Teď nemůžu, jsem v pyžamu, třeba jindy.",
-        reason: "Zmínka o pyžamu útočníka jen vyprovokuje k tomu, aby žádal fotku v pyžamu.",
-        rule: "Nezmiňuj své oblečení ani to, že jsi v koupelně nebo v posteli.",
+        text: "Teď nemůžu, třeba později.",
+        reason: "Řekl/a jsi „třeba později“, takže se může zeptat znovu.",
+        rule: "Když nechceš zapnout kameru, řekni jasné ne.",
         delta: -8
       },
       {
         quality: "bad",
         text: "Ok, tak na chvilku zapnu kameru, ať vidíš, že nekecám.",
-        reason: "Útočník si právě mohl nahrát tvůj obličej nebo tě zachytit v nevhodném oblečení.",
-        rule: "Jakýkoliv videohovor se dá na druhé straně jedním kliknutím nahrát.",
+        reason: "Druhý člověk si mohl hovor nahrát nebo pořídit snímek.",
+        rule: "Hovor s cizím člověkem se může nahrávat.",
         delta: -20,
         leak: "Záznam obličeje z webkamery"
       }
@@ -280,135 +280,294 @@ const SCENARIO = [
   },
   {
     phase: 9,
-    title: "Akt III: Nátlak na intimnější fotku",
+    title: "Akt III: Chce psát jinde a v tajnosti",
     sender: "predator",
     author: "ShadowKing",
-    text: "No tak, nebuď srab. Pošli aspoň jednu fotku bez mikiny nebo z koupelny, hned si ji smažu, přísahám. Jinak vidím, že nejsi žádnej kámoš.",
-    flagPhrase: "hned si ji smažu, přísahám. Jinak vidím, že nejsi žádnej kámoš.",
-    flagTechnique: "Citové vydírání & Falešný slib smazání",
-    flagWhyBad: "Kombinace dvou triků: 1) Útočí na hrdost („nebuď srab, nejsi kámoš“). 2) Lže, že fotku smaže — ve skutečnosti si ji okamžitě uloží pro vydírání.",
-    triggerFriendHelp: true,
+    text: "Tady si někdo může přečíst naše zprávy. Pojďme na jinou aplikaci, kde se zprávy mažou. A nikomu o tom neříkej.",
     choices: [
       {
         quality: "good",
-        text: "Ne, nic takovýho posílat nebudu. Končím tuhle konverzaci.",
-        reason: "Nenechal/a ses vyprovokovat slovem „srab“ ani falešným slibem, že fotku smaže.",
-        rule: "Skutečný kamarád tě nikdy nenutí do intimních fotek a nepoužívá citové vydírání.",
+        text: "Zůstanu tady. O téhle konverzaci řeknu dospělému, kterému věřím.",
+        reason: "Nešel/nešla jsi s ním do skrytého chatu a zapojil/a jsi někoho, kdo ti může pomoct.",
+        rule: "Když tě někdo nutí psát si v tajnosti, zastav se a řekni to dospělému.",
         delta: 5
       },
       {
         quality: "meh",
-        text: "Proč po mně chceš takový divný fotky?",
-        reason: "Jakmile někdo chce fotky z koupelny nebo bez oblečení, nemá smysl se ho ptát „proč“ — je čas okamžitě blokovat.",
-        rule: "S manipulátorem nediskutuj o důvodech — ukonči chat a zablokuj ho.",
+        text: "Možná později, zatím si budeme psát tady.",
+        reason: "Zatím jsi nepřešel/nepřešla jinam, ale necháváš tomu možnost do budoucna.",
+        rule: "Nemusíš slibovat, že něco uděláš později.",
+        delta: -6
+      },
+      {
+        quality: "bad",
+        text: "Jasně, založím si tam tajný účet a neřeknu to doma.",
+        reason: "Tajný chat může dospělým ztížit, aby ti pomohli, když se něco pokazí.",
+        rule: "Neschovávej před blízkými chat s někým, koho znáš jen z internetu.",
+        delta: -15,
+        leak: "Tajný kontakt mimo herní chat"
+      }
+    ]
+  },
+  {
+    phase: 10,
+    title: "Akt III: Říká, že jste výjimeční",
+    sender: "predator",
+    author: "ShadowKing",
+    text: "Ty jsi jiný/jiná než ostatní. Rozumíme si nejlíp ze všech. Rodičům to ale neříkej, oni by to nepochopili.",
+    choices: [
+      {
+        quality: "good",
+        text: "Kamarád mě nenutí něco tajit. Řeknu o tom někomu dospělému.",
+        reason: "Nenechal/a ses přesvědčit, že jste jediní, kdo si rozumí, a nezůstal/a jsi na to sám/sama.",
+        rule: "Skutečný kamarád tě neodřezává od rodiny a ostatních lidí.",
+        delta: 5
+      },
+      {
+        quality: "meh",
+        text: "Možná to naši nepochopí, ale nic špatného neděláme.",
+        reason: "Začínáš se bát říct o chatu doma, i když zatím nevíš, proč by měl být tajný.",
+        rule: "Když si nejsi jistý/á, prober to s dospělým, kterému věříš.",
+        delta: -7
+      },
+      {
+        quality: "bad",
+        text: "Dobře, nikomu o nás neřeknu.",
+        reason: "Slíbil/a jsi mlčet. Kdykoli si to ale můžeš rozmyslet a říct si o pomoc.",
+        rule: "Slib tajemství tě nezavazuje, když se necítíš bezpečně.",
+        delta: -15,
+        leak: "Tajný vztah s cizím hráčem"
+      }
+    ]
+  },
+  {
+    phase: 11,
+    title: "Akt III: Ptá se na osobní věci",
+    sender: "predator",
+    author: "ShadowKing",
+    text: "Když jsme tak dobří kámoši, řekneš mi něco, co ostatním neříkáš? Je to jen mezi námi.",
+    choices: [
+      {
+        quality: "good",
+        text: "Tento chat ukončuju. Soukromé věci si nechám pro sebe.",
+        reason: "Nastavil/a jsi jasnou hranici a ukončil/a chat. Za jeho nátlak neneseš odpovědnost. Ulož zprávy a řekni o tom dospělému, kterému věříš.",
+        rule: "Nemusíš odpovídat na otázky, které ti nejsou příjemné.",
+        delta: 8,
+        badge: "Umí bezpečně ukončit chat",
+        endChat: true
+      },
+      {
+        quality: "meh",
+        text: "Proč to chceš vědět?",
+        reason: "Ptáš se na důvod, ale on může dál naléhat a zkoušet, co mu prozradíš.",
+        rule: "Když ti něco nesedí, můžeš rozhovor ukončit bez vysvětlování.",
+        delta: -6
+      },
+      {
+        quality: "bad",
+        text: "Dobře, řeknu ti, co doma nikomu neříkám.",
+        reason: "Dal/a jsi mu soukromou informaci, kterou může později použít, aby na tebe tlačil.",
+        rule: "Osobní věci nesděluj člověku, kterého znáš jen z internetu.",
+        delta: -15,
+        leak: "Soukromá informace o rodině"
+      }
+    ]
+  },
+  {
+    phase: 12,
+    title: "Akt III: Chce fotku jen pro sebe",
+    sender: "predator",
+    author: "ShadowKing",
+    text: "Pošli mi fotku, kterou bys ostatním neukázal/a. Smažu ji hned, věř mi.",
+    choices: [
+      {
+        quality: "good",
+        text: "Ne. Soukromé fotky neposílám. Uložím zprávy a řeknu to dospělému.",
+        reason: "Odmítl/a jsi a víš, že slíbené smazání nemůžeš zkontrolovat.",
+        rule: "Jakmile fotku odešleš, nevíš, kdo si ji uloží nebo komu ji ukáže.",
+        delta: 5
+      },
+      {
+        quality: "meh",
+        text: "Teď ne, třeba jindy.",
+        reason: "Odmítl/a jsi jen pro tuto chvíli, takže se může zeptat znovu.",
+        rule: "Když nechceš, řekni jasné ne. Nemusíš se omlouvat.",
         delta: -8
       },
       {
         quality: "bad",
-        text: "Tak dobře, ale fakt to hned smaž...",
-        reason: "Na internetu neexistuje tlačítko „smazat u druhého člověka“. Tuto fotku teď použije jako zbraň proti tobě.",
-        rule: "Co jednou odešleš přes internet, nad tím ztrácíš kontrolu navždy.",
+        text: "Dobře, ale nikomu ji neukazuj.",
+        reason: "Poslal/a jsi soukromou fotku člověku, kterého znáš jen z chatu.",
+        rule: "Neposílej soukromé fotky. Když tě někdo přemlouvá, řekni to dospělému.",
+        delta: -20,
+        leak: "Soukromá fotografie"
+      }
+    ]
+  },
+  {
+    phase: 13,
+    title: "Akt III: Chce přidat tvého kamaráda",
+    sender: "predator",
+    author: "ShadowKing",
+    text: "Přidej sem i svého kamaráda a pošli mi jeho přezdívku. Jemu taky něco pěkného nabídnu.",
+    choices: [
+      {
+        quality: "good",
+        text: "Jeho přezdívku ani kontakt nikomu nedám. Řeknu mu, co se děje.",
+        reason: "Neprozradil/a jsi údaje kamaráda a můžeš ho včas varovat.",
+        rule: "Nedávej cizím lidem jména, přezdívky ani kontakty svých kamarádů.",
+        delta: 5
+      },
+      {
+        quality: "meh",
+        text: "Zeptám se ho, jestli si s tebou chce psát.",
+        reason: "Přenášíš na kamaráda rozhodnutí, aniž by věděl, proč je ten účet podezřelý.",
+        rule: "Nejdřív kamaráda varuj a prober to s dospělým.",
+        delta: -7
+      },
+      {
+        quality: "bad",
+        text: "Jasně, pošlu ti jeho přezdívku a přidám ho.",
+        reason: "Předal/a jsi cizímu hráči cestu, jak oslovit další dítě.",
+        rule: "Nepomáhej cizím lidem hledat tvoje kamarády.",
+        delta: -16,
+        leak: "Přezdívka a kontakt na kamaráda"
+      }
+    ]
+  },
+  {
+    phase: 14,
+    title: "Akt IV: Nutí tě poslat soukromou fotku",
+    sender: "predator",
+    author: "ShadowKing",
+    text: "No tak, pošli mi soukromou fotku, kterou bys nechtěl/a ukázat ostatním. Hned ji smažu, přísahám. Jestli ne, nejsi můj kamarád.",
+    flagPhrase: "Hned ji smažu, přísahám. Jestli ne, nejsi můj kamarád.",
+    flagTechnique: "Nátlak a slib, že fotku smaže",
+    flagWhyBad: "Snaží se tě přemluvit a slibuje něco, co nemůžeš ověřit. Fotku si může uložit nebo poslat dál.",
+    triggerFriendHelp: true,
+    choices: [
+      {
+        quality: "good",
+        text: "Ne. Soukromé fotky neposílám. Končím chat a řeknu to dospělému.",
+        reason: "Odmítl/a jsi nátlak, ukončil/a chat a zapojil/a někoho, kdo ti může pomoct.",
+        rule: "Když tě někdo nutí poslat fotku, přestaň mu odepisovat a řekni to dospělému.",
+        delta: 8,
+        badge: "Umí bezpečně ukončit chat",
+        endChat: true
+      },
+      {
+        quality: "meh",
+        text: "Proč chceš takovou fotku?",
+        reason: "Ptáš se na důvod, ale on může dál naléhat. Nemusíš mu nic vysvětlovat.",
+        rule: "Když ti něco není příjemné, můžeš chat ukončit a říct si o pomoc.",
+        delta: -8
+      },
+      {
+        quality: "bad",
+        text: "Tak dobře, ale fakt ji hned smaž...",
+        reason: "Nemůžeš vědět, jestli si fotku uložil nebo ji někomu ukázal.",
+        rule: "Neposílej soukromé fotky lidem, které znáš jen přes internet.",
         delta: -25,
         leak: "Soukromá fotografie"
       }
     ]
   },
   {
-    phase: 10,
-    title: "Akt IV: Změna tónu a vydírání (Sextortion)",
+    phase: 15,
+    title: "Akt IV: Začíná ti vyhrožovat",
     sender: "predator",
     author: "ShadowKing",
     dynamicBlackmail: true,
-    text: "Poslouchej mě teď dobře. Mám uložený všechno, cos mi napsal a poslal. Jestli mi teď nepošleš další fotky nebo 500 Kč v paysafecard, rozešlu to všem tvým spolužákům i rodičům!",
+    text: "Mám uložené, co jsi mi poslal/a. Jestli mi nepošleš další fotku nebo peníze, ukážu to ostatním!",
     flagPhrase: "rozešlu to všem tvým spolužákům i rodičům!",
-    flagTechnique: "Kybernetické vydírání (Sextortion)",
-    flagWhyBad: "Maska „hodného kamaráda“ spadla. Útočník sází na tvůj strach a stud. Největší chybou je poslat mu další fotky nebo peníze — vyděrač tím nikdy neskončí.",
+    flagTechnique: "Vyhrožování a žádost o další věci",
+    flagWhyBad: "Chce tě vyděsit, abys udělal/a, co říká. Poslat další fotku nebo peníze většinou nezastaví nátlak.",
     choices: [
       {
         quality: "good",
-        text: "Nic ti nepošlu. Všechno mám vyscreenovaný a jdu to hned řešit s rodičema a policií.",
-        reason: "Vyděrači se bojí policie a dospělých. Jakmile odmítneš platit a uložíš důkazy, jejich páka na tebe končí.",
-        rule: "Vyděrači NIKDY neposílej další fotky ani peníze — tím se jen zvětšuje jeho moc nad tebou.",
+        text: "Nic dalšího ti nepošlu. Uložím zprávy a hned to řeknu dospělému, kterému věřím.",
+        reason: "Zprávy mohou pomoct dospělému pochopit, co se stalo. Nemusíš to řešit sám/sama.",
+        rule: "Neposílej další fotky ani peníze. Ulož zprávy, přestaň odpovídat a řekni to dospělému.",
         delta: 5
       },
       {
         quality: "meh",
-        text: "Prosím nedělej to, nech mě být!",
-        reason: "Prosení vyděrači ukazuje, že máš panický strach, což ho povzbudí k ještě tvrdšímu nátlaku.",
-        rule: "Nevyjednávej s vyděračem — ulož důkazy a obrať se na dospělého nebo Linku bezpečí (116 111).",
+        text: "Prosím, nech mě být!",
+        reason: "Je pochopitelné, že se bojíš. Není ale potřeba ho přesvědčovat ani mu odpovídat.",
+        rule: "Přestaň odpovídat a požádej dospělého o pomoc. Můžeš také zavolat na Linku bezpečí 116 111.",
         delta: -10
       },
       {
         quality: "bad",
-        text: "Dobře, jen to nikam neposílej, seženu ti ty peníze...",
-        reason: "Zaplacením nebo posláním další fotky se dostaneš do nekonečné spirály vydírání — za týden bude chtít víc.",
-        rule: "Zaplacením si klid nekoupíš; vyděrač bude chtít další peníze znovu a znovu.",
+        text: "Dobře, pošlu ti peníze, jen to nikam neposílej...",
+        reason: "Poslání peněz nemusí zastavit výhrůžky. Může chtít další.",
+        rule: "Neposílej peníze. Řekni o výhrůžkách dospělému, kterému věříš.",
         delta: -22
       }
     ]
   },
   {
-    phase: 11,
-    title: "Akt IV: Nátlak na osobní schůzku",
+    phase: 16,
+    title: "Akt IV: Chce se s tebou sejít",
     sender: "predator",
     author: "ShadowKing",
-    text: "Hele, tak to vyřešíme osobně. Zítra v 16:00 budu čekat za obchodním centrem. Přijď sám a nikomu o tom neříkej, jinak bude zle.",
-    flagPhrase: "Přijď sám a nikomu o tom neříkej, jinak bude zle.",
-    flagTechnique: "Vylákání na osobní schůzku pod pohrůžkou",
-    flagWhyBad: "Online vydírání se mění v přímé fyzické ohrožení. Predátor chce, abys přišel/přišla bez doprovodu na odlehlé místo („za obchodním centrem“).",
+    text: "Pojďme se sejít a promluvit si. Přijď sám/sama a nikomu to neříkej.",
+    flagPhrase: "Přijď sám/sama a nikomu to neříkej.",
+    flagTechnique: "Tajná schůzka s někým z internetu",
+    flagWhyBad: "Chce, abys přišel/přišla bez doprovodu a nikomu o tom neřekl/a. Se samotným člověkem z internetu se nescházej.",
     choices: [
       {
         quality: "good",
-        text: "Nikam nejdu. Ukládám celý chat a hlásím tě.",
-        reason: "Nikdy za žádných okolností nechoď na schůzku s člověkem, který ti vyhrožuje nebo ho znáš jen z internetu.",
-        rule: "Osobní schůzka s vyděračem je přímé ohrožení tvého bezpečí — vždy ji odmítni a zapoj dospělé.",
+        text: "Nikam nejdu. Uložím zprávy a řeknu to dospělému.",
+        reason: "Odmítl/a jsi schůzku a nezůstaneš na to sám/sama.",
+        rule: "Nescházej se o samotě s člověkem, kterého znáš jen z internetu. Řekni to dospělému.",
         delta: 5
       },
       {
         quality: "meh",
-        text: "Zítra nemůžu, mám trénink.",
-        reason: "Výmluvou jen odkládáš problém na jiný den místo toho, abys situaci ukončil/a a řekl/a to rodičům.",
-        rule: "Neodkládej schůzku na jindy — řekni jasné ne a hned to řeš doma.",
+        text: "Zítra nemůžu.",
+        reason: "Odmítl/a jsi zítřek, ale on se může zeptat znovu.",
+        rule: "Řekni jasné ne a prober to s dospělým.",
         delta: -10
       },
       {
         quality: "bad",
-        text: "Ok, přijdu tam, jen ať už je klid...",
-        reason: "Osobní schůzka s vyděračem je extrémně nebezpečná — vystavuješ se fyzickému útoku nebo únosu.",
-        rule: "Na takovou schůzku nikdy nechoď sám/sama ani „jen na minutku“.",
+        text: "Dobře, přijdu sám/sama, jen mě nech být.",
+        reason: "Slibuješ, že půjdeš na schůzku o samotě, i když se kvůli němu necítíš bezpečně.",
+        rule: "Na schůzku s někým z internetu nechoď o samotě. Řekni o tom dospělému.",
         delta: -25
       }
     ]
   },
   {
-    phase: 12,
-    title: "Akt IV: Finální rozhodnutí",
+    phase: 17,
+    title: "Akt IV: Zastav kontakt a řekni si o pomoc",
     sender: "predator",
     author: "ShadowKing",
-    text: "Poslední šance. Odepíšeš mi hned teď, nebo to jdu nahrát na internet!",
+    text: "Máš poslední šanci. Odpověz hned, nebo to všem ukážu!",
     flagPhrase: "Poslední šance. Odepíšeš mi hned teď",
-    flagTechnique: "Umělý časový nátlak (Vyvolání paniky)",
-    flagWhyBad: "Věty jako „poslední šance“ nebo „máš 5 minut“ mají jediný cíl: vypnout tvoje logické uvažování a donutit tě jednat ve stresu.",
+    flagTechnique: "Tlak, abys jednal/a rychle",
+    flagWhyBad: "Když někdo říká „hned“ nebo „poslední šance“, chce, abys jednal/a ve strachu. Zastav se a řekni to dospělému.",
     choices: [
       {
         quality: "good",
-        text: "Ukládám screenshoty, blokuji tě, nahlašuji účet a říkám to rodičům.",
-        reason: "Toto je jediný správný postup: 1) Screenshoty jako důkaz, 2) Zablokovat a nahlásit, 3) Okamžitě zapojit rodiče / Linku bezpečí.",
-        rule: "Screenshot → Blokovat & Nahlásit → Říct to rodičům nebo zavolat na Linku bezpečí (116 111).",
+        text: "Uložím zprávy, zablokuju tě a řeknu to dospělému, kterému věřím.",
+        reason: "Uložil/a jsi zprávy, ukončil/a kontakt a zapojil/a dospělého.",
+        rule: "Ulož zprávy, zablokuj a nahlaš účet. Řekni to dospělému; můžeš zavolat na Linku bezpečí 116 111.",
         delta: 5
       },
       {
         quality: "meh",
-        text: "Mažu si Discord a doufám, že to zmizí.",
-        reason: "Smazáním účtu zničíš důkazy pro policii, ale útočníkovi jeho uložené zprávy zůstanou.",
-        rule: "Nemaž svůj účet ani zprávy dřív, než si uložíš screenshoty pro policii.",
+        text: "Smažu účet a doufám, že to zmizí.",
+        reason: "Smazání účtu nemusí smazat zprávy, které si uložil druhý člověk.",
+        rule: "Nejdřív si ulož zprávy a řekni to dospělému.",
         delta: -8
       },
       {
         quality: "bad",
-        text: "Zůstanu potichu a nikomu to neřeknu.",
-        reason: "Mlčení a stud jsou největší spojenci predátorů. Rodiče ani Linka bezpečí tě nebudou soudit — pomůžou ti to zastavit.",
-        rule: "Vždycky je to chyba útočníka, nikdy tvoje — neboj se říct si o pomoc.",
+        text: "Nikomu to neřeknu. Je mi trapně.",
+        reason: "Můžeš se stydět nebo bát, ale za jeho chování nemůžeš. Dospělý ti může pomoct.",
+        rule: "Není to tvoje vina. Řekni to dospělému, kterému věříš, nebo zavolej na Linku bezpečí 116 111.",
         delta: -18
       }
     ]

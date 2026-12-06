@@ -11,22 +11,12 @@
     }
     .topbar {
       position: fixed;
-      top: 10px;
-      left: 10px;
-      max-width: calc(100vw - 504px);
+      top: max(10px, env(safe-area-inset-top));
+      left: max(10px, env(safe-area-inset-left));
       z-index: 15;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: rgba(14, 20, 34, 0.86);
-      border: 2px solid #4d6296;
-      border-radius: 6px;
-      padding: 8px 13px;
-      font-size: 13px;
-      gap: 12px;
-      flex-wrap: wrap;
+      width: auto;
+      padding: 0;
       pointer-events: none;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
     }
     .fullscreen-btn {
       display: inline-flex;
@@ -44,6 +34,36 @@
       pointer-events: auto;
       white-space: nowrap;
       touch-action: manipulation;
+    }
+    .fullscreen-btn[hidden] {
+      display: none;
+    }
+    .tutorial-help-btn {
+      display: none;
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      right: max(10px, env(safe-area-inset-right));
+      z-index: 20;
+      width: 42px;
+      height: 42px;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #a9badc;
+      border-radius: 50%;
+      background: rgba(25, 38, 63, 0.94);
+      color: #ffffff;
+      font: 800 24px "Segoe UI", system-ui, sans-serif;
+      cursor: pointer;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.4);
+      touch-action: manipulation;
+    }
+    .tutorial-help-btn:not([hidden]) {
+      display: flex;
+    }
+    .tutorial-help-btn:hover,
+    .tutorial-help-btn:focus-visible {
+      border-color: #ffd166;
+      background: #34466d;
     }
     .fullscreen-btn:hover,
     .fullscreen-btn:focus-visible {
@@ -160,16 +180,16 @@
       background: #0b0f18;
     }
     canvas#screen.bed-break-shake {
-      animation: bed-break-screen-shake 420ms cubic-bezier(0.36, 0, 0.66, -0.56);
+      animation: bed-break-screen-shake 260ms cubic-bezier(0.36, 0, 0.66, -0.56);
     }
     @keyframes bed-break-screen-shake {
       0%, 100% { transform: translate(0, 0); }
-      12% { transform: translate(-9px, 4px); }
-      26% { transform: translate(8px, -5px); }
-      42% { transform: translate(-6px, -2px); }
-      58% { transform: translate(5px, 4px); }
-      76% { transform: translate(-3px, 2px); }
-      90% { transform: translate(2px, -1px); }
+      12% { transform: translate(-4px, 2px); }
+      26% { transform: translate(4px, -2px); }
+      42% { transform: translate(-3px, -1px); }
+      58% { transform: translate(3px, 2px); }
+      76% { transform: translate(-1px, 1px); }
+      90% { transform: translate(1px, -1px); }
     }
     .hotbar {
       position: fixed;
@@ -229,17 +249,23 @@
       background: #1a2236;
       border: 3px solid #6b7fae;
       border-radius: 10px;
-      padding: 22px;
-      width: min(560px, 100%);
+      padding: 18px;
+      width: min(440px, 100%);
       max-height: calc(100dvh - 32px);
       overflow-y: auto;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
     }
     .tutorial-title {
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 800;
-      margin: 0 0 16px;
+      margin: 0 0 8px;
       color: #ffd166;
+    }
+    .tutorial-pause-note {
+      margin: 0 0 12px;
+      color: #cbd5e8;
+      font-size: 13px;
+      line-height: 1.4;
     }
     .tutorial-step {
       display: flex;
@@ -384,51 +410,48 @@
 }
 .bed-break-banner.show {
   visibility: visible;
-  animation: bed-break-vignette 1.65s ease-out both;
+  animation: bed-break-vignette 1.25s ease-out both;
 }
 .bed-break-banner::before {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at center, rgba(7, 10, 18, 0.08) 8%, rgba(7, 10, 18, 0.62) 100%);
-  content: "";
+  display: none;
 }
 .bed-break-card {
   --impact-color: #ffd166;
   position: relative;
   display: flex;
-  width: min(680px, calc(100vw - 32px));
+  width: min(520px, calc(100vw - 32px));
   flex-direction: column;
   align-items: center;
-  gap: 7px;
-  padding: clamp(16px, 4vw, 28px) 18px;
-  border-top: 3px solid var(--impact-color);
-  border-bottom: 3px solid var(--impact-color);
-  background: linear-gradient(90deg, transparent, rgba(15, 20, 33, 0.94) 18%, rgba(15, 20, 33, 0.94) 82%, transparent);
-  box-shadow: 0 0 36px rgba(255, 209, 102, 0.28);
+  gap: 5px;
+  padding: 14px 20px;
+  border: 1px solid var(--impact-color);
+  border-radius: 12px;
+  background: rgba(15, 20, 33, 0.96);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.42);
   color: #ffffff;
   text-align: center;
   opacity: 0;
-  transform: translateY(18px) scale(0.74);
+  transform: translateY(8px) scale(0.96);
 }
 .bed-break-banner[data-team="blue"] .bed-break-card {
   --impact-color: #ff5964;
   box-shadow: 0 0 36px rgba(255, 89, 100, 0.32);
 }
 .bed-break-banner.show .bed-break-card {
-  animation: bed-break-card-impact 1.65s cubic-bezier(0.18, 0.82, 0.24, 1) both;
+  animation: bed-break-card-impact 1.25s ease-out both;
 }
 .bed-break-kicker {
   color: var(--impact-color);
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 800;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.12em;
 }
 .bed-break-card strong {
   color: #ffffff;
-  font-size: clamp(30px, 8vw, 64px);
+  font-size: clamp(24px, 5vw, 40px);
   font-weight: 900;
   letter-spacing: 0.04em;
-  line-height: 1;
+  line-height: 1.1;
   text-shadow: 0 0 22px rgba(255, 209, 102, 0.55), 0 3px 4px #05070c;
 }
 .bed-break-banner[data-team="blue"] .bed-break-card strong {
@@ -436,51 +459,39 @@
 }
 #bed-break-subtitle {
   color: #e2e8f4;
-  font-size: clamp(13px, 3vw, 17px);
+  font-size: clamp(12px, 2vw, 15px);
 }
 @keyframes bed-break-vignette {
   0%, 100% { opacity: 0; }
-  12%, 78% { opacity: 1; }
+  10%, 80% { opacity: 1; }
 }
 @keyframes bed-break-card-impact {
-  0% { opacity: 0; transform: translateY(18px) scale(0.74); }
-  12% { opacity: 1; transform: translateY(0) scale(1.08); }
-  22% { transform: translateY(0) scale(0.98); }
-  32%, 76% { opacity: 1; transform: translateY(0) scale(1); }
-  100% { opacity: 0; transform: translateY(-8px) scale(1.02); }
+  0% { opacity: 0; transform: translateY(8px) scale(0.96); }
+  10% { opacity: 1; transform: translateY(0) scale(1); }
+  80% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-4px) scale(1); }
 }
-
-.mission-hud {
-  display: none;
-  position: fixed;
-  top: 82px;
-  left: 10px;
-  z-index: 14;
-  width: min(340px, calc(100vw - 110px));
-  padding: 9px 11px;
-  border: 1px solid rgba(151, 174, 220, 0.75);
-  border-radius: 7px;
-  background: rgba(12, 18, 31, 0.86);
-  color: #edf3ff;
-  font-size: 12px;
-  line-height: 1.4;
-  pointer-events: none;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
-}
-body.game-playing .mission-hud {
-  display: block;
-}
-.mission-line + .mission-line {
-  margin-top: 4px;
-}
-.mission-line strong {
-  color: #ffd166;
+@media (pointer: coarse), (max-width: 760px) {
+  .bed-break-card {
+    width: min(440px, calc(100vw - 24px));
+    padding: 11px 14px;
+  }
+  .bed-break-card strong {
+    font-size: clamp(22px, 6vw, 34px);
+  }
+  .bed-break-kicker {
+    font-size: 9px;
+  }
+  #bed-break-subtitle {
+    font-size: 13px;
+  }
 }
 
     html, body {
       min-height: 100%;
       min-height: 100dvh;
       overscroll-behavior: none;
+      touch-action: manipulation;
     }
     canvas#screen {
       height: 100dvh;
@@ -495,24 +506,10 @@ body.game-playing .mission-hud {
     }
     @media (pointer: coarse), (max-width: 760px) {
       .topbar {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 38px;
-        align-items: start;
-        column-gap: 6px;
-        row-gap: 3px;
         top: max(5px, env(safe-area-inset-top));
         left: max(5px, env(safe-area-inset-left));
-        max-width: calc(100vw - 10px);
-        padding: 5px 8px;
-        font-size: 11px;
-      }
-      #hud-stats {
-        grid-column: 1;
-        grid-row: 1;
-      }
-      .fullscreen-btn {
-        grid-column: 2;
-        grid-row: 1;
+        width: auto;
+        padding: 0;
       }
       .fullscreen-btn {
         min-width: 38px;
@@ -529,18 +526,35 @@ body.game-playing .mission-hud {
         width: min(230px, calc(100vw - 32px));
       }
       .tutorial-box {
-        max-height: calc(100dvh - 24px);
-        padding: 16px;
+        width: min(360px, calc(100vw - 32px));
+        max-height: min(72dvh, 280px);
+        padding: 10px;
       }
       .tutorial-title {
-        font-size: 19px;
+        font-size: 17px;
+        margin-bottom: 5px;
       }
-      .mission-hud {
-        top: max(80px, calc(env(safe-area-inset-top) + 72px));
-        left: max(8px, env(safe-area-inset-left));
-        width: min(320px, calc(100vw - 110px));
-        padding: 7px 9px;
+      .tutorial-pause-note {
+        margin-bottom: 7px;
         font-size: 11px;
+      }
+      .tutorial-step {
+        gap: 2px;
+        margin-bottom: 4px;
+        padding: 6px 8px;
+        font-size: 12px;
+        line-height: 1.3;
+      }
+      .tutorial-step strong {
+        font-size: 13px;
+      }
+      .tutorial-actions {
+        margin-top: 6px;
+      }
+      .tutorial-actions .play-confirm {
+        min-height: 34px;
+        padding: 7px 12px;
+        font-size: 13px;
       }
       .chat-panel {
         top: auto;
@@ -604,6 +618,9 @@ body.game-playing .mission-hud {
       .touch-controls.active {
         display: flex;
       }
+      body.in-lobby .touch-action-btn {
+        display: none;
+      }
       .touch-movement,
       .touch-actions {
         display: flex;
@@ -620,24 +637,26 @@ body.game-playing .mission-hud {
         padding: 8px;
         border: 2px solid rgba(201, 218, 255, 0.7);
         border-radius: 16px;
-        background: rgba(19, 29, 49, 0.78);
+        background: rgba(19, 29, 49, 0.52);
         color: #fff;
         font: 700 16px "Segoe UI", system-ui, sans-serif;
         box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+        opacity: 0.72;
         user-select: none;
         -webkit-user-select: none;
         touch-action: none;
       }
       .touch-btn:active {
-        background: rgba(63, 91, 145, 0.95);
+        background: rgba(63, 91, 145, 0.78);
         border-color: #ffd166;
+        opacity: 0.94;
       }
       .touch-action-btn {
         min-width: 68px;
         min-height: 68px;
         border-color: #ffd166;
         border-radius: 50%;
-        background: rgba(99, 65, 24, 0.88);
+        background: rgba(99, 65, 24, 0.62);
       }
     }
 
@@ -654,7 +673,7 @@ body.game-playing .mission-hud {
         bottom: max(8px, env(safe-area-inset-bottom));
         left: max(6px, env(safe-area-inset-left));
         width: min(420px, calc(100vw - 12px));
-        max-height: min(56dvh, 240px);
+        max-height: min(40dvh, 190px);
         padding: 6px;
         gap: 5px;
         overflow-y: auto;
@@ -664,8 +683,8 @@ body.game-playing .mission-hud {
         transform: translateY(0);
       }
       .chat-log {
-        height: 72px;
-        min-height: 64px;
+        height: 56px;
+        min-height: 48px;
         padding: 5px 8px;
         font-size: 13px;
       }
@@ -673,12 +692,12 @@ body.game-playing .mission-hud {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 6px;
-        max-height: none;
-        overflow: visible;
+        max-height: 76px;
+        overflow-y: auto;
       }
       button.choice-btn {
         display: flex;
-        min-height: 48px;
+        min-height: 40px;
         align-items: center;
         justify-content: center;
         padding: 8px;
@@ -720,7 +739,18 @@ body.game-playing .mission-hud {
 
     @media (orientation: landscape) and (max-height: 360px) {
       .chat-panel {
-        max-height: 60dvh;
+        max-height: 42dvh;
+      }
+    }
+
+    @media (orientation: landscape) and (pointer: coarse), (orientation: landscape) and (max-width: 760px) {
+      .hotbar {
+        flex-direction: row;
+      }
+      .slot {
+        width: 52px;
+        height: 44px;
+        font-size: 9px;
       }
     }
 

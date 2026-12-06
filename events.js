@@ -31,11 +31,6 @@ document.getElementById('btnBlockPredator').addEventListener('click', () => {
   finishGame(`Včas jsi zablokoval/a a nahlásil/a útočníka ve fázi ${Math.min(currentPhaseIdx + 1, SCENARIO.length)} z ${SCENARIO.length}!`);
 });
 
-document.getElementById('btnToggleDetective').addEventListener('click', () => {
-  if (gameEnded) return;
-  toggleDetectiveMode();
-});
-
 document.querySelectorAll('.dm-item').forEach(item => {
   item.addEventListener('click', () => switchChat(item.dataset.chat));
 });
@@ -89,14 +84,12 @@ document.getElementById('btnPlayAgain').addEventListener('click', () => {
   location.reload();
 });
 
-document.getElementById('tabCertView').addEventListener('click', () => setEndModalTab('cert'));
-document.getElementById('tabDossierView').addEventListener('click', () => setEndModalTab('dossier'));
-document.getElementById('tabWhatIfView').addEventListener('click', () => setEndModalTab('whatif'));
-document.getElementById('certNameInput').addEventListener('input', () => {
-  if (document.getElementById('dossierPanelView').style.display !== 'none') {
-    renderAttackerDossier();
-  }
+document.getElementById('btnEndNext').addEventListener('click', advanceEndModalTab);
+document.getElementById('serverPingOpen').addEventListener('click', () => {
+  dismissServerPingNotification();
+  switchChat('terraria');
 });
+document.getElementById('serverPingClose').addEventListener('click', dismissServerPingNotification);
 
 function setMobilePane(pane) {
   const app = document.getElementById('studentApp');

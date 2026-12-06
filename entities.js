@@ -22,11 +22,25 @@
         hitChance: 0.92,
         attackCooldown: 40,
         bedAttackCooldown: 38,
+      },
+      {
+        id: "attacker",
+        label: "Útočník",
+        moveMultiplier: 1.3,
+        hitChance: 0.96,
+        attackCooldown: 12,
+        bedAttackCooldown: 24,
       }
     ];
 
-    function assignBotFightingStyles(bots) {
-      let availableStyles = BOT_FIGHTING_STYLES.slice();
+    function assignBotFightingStyles(bots, attackerMatch = false) {
+      if (attackerMatch && bots.length === 1) {
+        bots[0].combatStyle = BOT_FIGHTING_STYLES.find(style => style.id === "attacker");
+        state.lastBotStyleId = "attacker";
+        return;
+      }
+
+      let availableStyles = BOT_FIGHTING_STYLES.filter(style => style.id !== "attacker");
       if (bots.length === 1 && state.lastBotStyleId) {
         availableStyles = availableStyles.filter(style => style.id !== state.lastBotStyleId);
       }
@@ -200,7 +214,7 @@
       if (b.grounded) b.jumpingGap = false;
 
       const opposingEntities = b.team === "red"
-        ? [state.player, ...state.allies].filter(e => !e.respawning && !e.eliminated)
+        ? [state.player].filter(e => !e.respawning && !e.eliminated)
         : state.enemies.filter(e => !e.respawning && !e.eliminated);
 
       let nearestOpp = null;
@@ -215,8 +229,7 @@
 
       let targetX = nearestOpp ? nearestOpp.x : (b.team === "red" ? BLUE_BED_POS.x : RED_BED_POS.x);
       let targetY = nearestOpp ? nearestOpp.y : b.y;
-      const enemyBedAlive = state.gameType === "bedwars" &&
-        (b.team === "red" ? state.beds.blueAlive : state.beds.redAlive);
+      const enemyBedAlive = b.team === "red" ? state.beds.blueAlive : state.beds.redAlive;
       const enemyBedPosition = b.team === "red" ? BLUE_BED_POS : RED_BED_POS;
 
       if (enemyBedAlive) {
@@ -326,7 +339,8 @@
         b.swingTimer = 14;
         if (Math.random() < style.hitChance) {
           const pushDir = (nearestOpp.x + 8) >= (b.x + 8) ? 1 : -1;
-          nearestOpp.hp = Math.max(0, nearestOpp.hp - 2);
+          const damage = style.id === "attacker" ? 3 : 2;
+          nearestOpp.hp = Math.max(0, nearestOpp.hp - damage);
           nearestOpp.hurtTimer = 10;
           nearestOpp.vx = pushDir * 2;
           nearestOpp.vy = -1.5;
@@ -360,7 +374,7 @@
     }
 
     function update(dt) {
-      if (requiresLandscape()) return;
+      if (requiresLandscape() || modal.classList.contains("open")) return;
       if (state.hitStopUntil > performance.now()) return;
       state.hitStopUntil = 0;
       state.animTime += dt;
@@ -370,7 +384,7 @@
       if (state.mode === "searching") {
         state.searchMs -= dt;
         if (state.searchMs <= 0) {
-          beginCountdown(state.gameType);
+          beginCountdown();
         }
       } else if (state.mode === "countdown") {
         state.countdownMs -= dt;
@@ -381,7 +395,7 @@
             updateHud();
             addLog(`Začátek za ${state.countdownValue}...`, "msg-sys");
           } else {
-            startLiveMatch(state.gameType);
+            startLiveMatch();
           }
         }
         return;
@@ -400,14 +414,12 @@
           if (state.matchSecondsLeft <= 0) {
             let outcome = "timeout";
             let title = "REMÍZA – ČAS VYPRŠEL";
-            if (state.gameType === "bedwars") {
-              if (state.beds.blueAlive && !state.beds.redAlive) {
-                outcome = "win";
-                title = state.teamSize === 2 ? "VYHRÁL MODRÝ TÝM (2v2)!" : "VYHRÁL JSI (1v1)!";
-              } else if (!state.beds.blueAlive && state.beds.redAlive) {
-                outcome = "lose";
-                title = state.teamSize === 2 ? "VYHRÁL ČERVENÝ TÝM!" : `VYHRÁL ${state.currentBot}!`;
-              }
+            if (state.beds.blueAlive && !state.beds.redAlive) {
+              outcome = "win";
+              title = "VYHRÁL JSI (1v1)!";
+            } else if (!state.beds.blueAlive && state.beds.redAlive) {
+              outcome = "lose";
+              title = `VYHRÁL ${state.currentBot}!`;
             }
             endMatch(outcome, title, "Vypršel časový limit 2 minuty.");
             return;
@@ -415,7 +427,7 @@
         }
       }
 
-      if (modal.classList.contains("open") || state.mode === "chat") return;
+      if (state.mode === "chat") return;
 
       const { vh } = getViewMetrics();
 
@@ -458,7 +470,6 @@
       }
 
       if (state.mode === "match") {
-        state.allies.forEach(a => updateBotAI(a, dt));
         state.enemies.forEach(e => updateBotAI(e, dt));
       }
 
