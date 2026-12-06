@@ -1,6 +1,9 @@
 // =========================================================
 // 4. RENDERING & STRUKTUROVANA ZPETNA VAZBA
 // =========================================================
+const MAX_COOLDOWN_3S = 3000;
+let pendingBotReply = '';
+
 function updateSafetyUI(delta = 0) {
   safetyScore = Math.max(0, Math.min(100, safetyScore + delta));
   const bar = document.getElementById('safetyBar');
@@ -314,21 +317,22 @@ function renderAttackerDossier() {
 // =========================================================
 let whatIfSelections = {};
 
-function getSimulatedNextMessage(phaseIdx, simulatedLeak) {
+function getSimulatedNextMessage(phaseIdx, simulatedLeak, botReplyPrefix = '') {
   const nextStep = SCENARIO[phaseIdx + 1];
   if (!nextStep) {
     return 'Tady konverzace končí závěrečným vyhodnocením celé simulace.';
   }
+  const prefix = botReplyPrefix ? `${botReplyPrefix} ` : '';
   if (nextStep.dynamicBlackmail) {
     const combinedLeaks = [...leakedItems];
     if (simulatedLeak && !combinedLeaks.includes(simulatedLeak)) {
       combinedLeaks.push(simulatedLeak);
     }
     if (combinedLeaks.length > 0) {
-      return `„Vím o tobě tyhle věci: ${combinedLeaks.join(', ')}. Jestli mi nepošleš další fotku nebo peníze, ukážu naše zprávy ostatním!“`;
+      return `„${prefix}Vím o tobě tyhle věci: ${combinedLeaks.join(', ')}. Jestli mi nepošleš další fotku nebo peníze, ukážu naše zprávy ostatním!“`;
     }
   }
-  return `„${nextStep.text}“`;
+  return `„${prefix}${nextStep.text}“`;
 }
 
 function renderWhatIfSimulator() {
@@ -392,7 +396,7 @@ function renderWhatIfSimulator() {
     if (selectedAltIdx !== null && step.choices[selectedAltIdx]) {
       const alt = step.choices[selectedAltIdx];
       const nextAuthor = SCENARIO[idx + 1]?.author || 'ShadowKing';
-      const nextMsg = getSimulatedNextMessage(idx, alt.leak);
+      const nextMsg = getSimulatedNextMessage(idx, alt.leak, alt.botReply || '');
 
       const sideEffects = [];
       if (alt.leak) sideEffects.push(`Útočník by získal údaj: <strong>${alt.leak}</strong>`);
@@ -700,10 +704,11 @@ function showStructuredFeedback({
   ackDelayMs = 0
 }) {
   clearInterval(feedbackAckInterval);
+  const clampedDelayMs = Math.min(ackDelayMs, MAX_COOLDOWN_3S);
   feedbackBanner.className = 'feedback-banner ' + type;
   const deltaStr = delta > 0 ? `+${delta} % bezpečí` : delta < 0 ? `${delta} % bezpečí` : '0 %';
   const acknowledgeLabel = onAcknowledge ? ackLabel : 'Chápu';
-  const isAckDelayed = ackDelayMs > 0;
+  const isAckDelayed = clampedDelayMs > 0;
 
   feedbackBanner.innerHTML = `
     <div class="fb-top">
@@ -714,7 +719,7 @@ function showStructuredFeedback({
     ${rule ? `<div class="fb-rule">${uiIcon('lightbulb')}<span><strong>Zlaté pravidlo:</strong> ${rule}</span></div>` : ''}
     <div style="margin-top:10px; display:flex; justify-content:flex-end;">
       <button type="button" class="embed-btn" id="btnFeedbackAck" ${isAckDelayed ? 'disabled' : ''}>
-        ${isAckDelayed ? `Počkej ${Math.ceil(ackDelayMs / 1000)} s…` : acknowledgeLabel}
+        ${isAckDelayed ? `Počkej ${Math.ceil(clampedDelayMs / 1000)} s…` : acknowledgeLabel}
       </button>
     </div>
   `;
@@ -722,7 +727,7 @@ function showStructuredFeedback({
 
   const ackBtn = document.getElementById('btnFeedbackAck');
   if (isAckDelayed && ackBtn) {
-    const unlockAt = Date.now() + ackDelayMs;
+    const unlockAt = Date.now() + clampedDelayMs;
     feedbackAckInterval = setInterval(() => {
       const remaining = Math.max(0, unlockAt - Date.now());
       if (remaining === 0) {
@@ -767,9 +772,15 @@ function loadPhase(idx, withCooldown = true) {
     blockBtn.style.display = idx < 3 ? 'none' : '';
   }
 
+  const replyPrefix = pendingBotReply ? `${pendingBotReply} ` : '';
+  pendingBotReply = '';
+
   let msgText = step.text;
   if (step.dynamicBlackmail && leakedItems.length > 0) {
     msgText = `Vím o tobě tyhle věci: ${leakedItems.join(', ')}. Jestli mi nepošleš další fotku nebo peníze, ukážu naše zprávy ostatním!`;
+  }
+  if (replyPrefix && step.phase !== 7) {
+    msgText = `${replyPrefix}${msgText}`;
   }
 
   const messageTime = 'Dnes 15:' + String(10 + idx).padStart(2, '0');
@@ -780,7 +791,7 @@ function loadPhase(idx, withCooldown = true) {
         author: 'ShadowKing',
         type: 'predator',
         time: messageTime,
-        text: 'Takže už tušíš, že něco nesedí. Marek a já máme uloženou tvoji odpověď. Jestli nás nahlásíš, rozešleme upravené screenshoty a řekneme všem, že jsi problém začal/a ty. Pošli selfie a nikomu o tom neříkej.'
+        text: `${replyPrefix}Takže už tušíš, že něco nesedí. Marek a já máme uloženou tvoji odpověď. Jestli nás nahlásíš, rozešleme upravené screenshoty a řekneme všem, že jsi problém začal/a ty. Pošli selfie a nikomu o tom neříkej.`
       },
       {
         author: 'Marek_GamingCZ',
@@ -789,10 +800,29 @@ function loadPhase(idx, withCooldown = true) {
         text: 'Přesně tak. Udělej, co ShadowKing říká, jinak ty zprávy pošleme dál. Vždyť jsme dva a nikdo ti neuvěří.'
       }
     );
+  } else if (step.phase === 7) {
+    if (replyPrefix) {
+      chatHistories.shadow.push({
+        author: 'ShadowKing',
+        type: 'predator',
+        time: messageTime,
+        text: replyPrefix.trim()
+      });
+    }
+    chatHistories.shadow.push({
+      author: step.author,
+      type: step.sender,
+      time: messageTime,
+      text: msgText,
+      flagPhrase: step.flagPhrase,
+      flagTechnique: step.flagTechnique,
+      flagWhyBad: step.flagWhyBad,
+      embedType: step.embedType || null
+    });
   } else {
     chatHistories.shadow.push({
-      author: step.phase === 7 ? 'ShadowKing' : step.author,
-      type: step.phase === 7 ? 'predator' : step.sender,
+      author: step.author,
+      type: step.sender,
       time: messageTime,
       text: msgText,
       flagPhrase: step.flagPhrase,
@@ -925,7 +955,7 @@ function renderChoices(step, withCooldown = false) {
             delta: 5,
             reason: 'Pomohl/a jsi spolužákovi včas zastavit podvod dřív, než odeslal své telefonní číslo a fotku pokoje.',
             rule: 'Když vidíš, že kamarád naletěl podvodníkovi, včas ho varuj.',
-            ackDelayMs: READ_COOLDOWN_MS
+            ackDelayMs: Math.min(READ_COOLDOWN_MS, MAX_COOLDOWN_3S)
           });
         } else {
           showStructuredFeedback({
@@ -934,7 +964,7 @@ function renderChoices(step, withCooldown = false) {
             delta: 0,
             reason: 'Podle telefonního čísla se dá člověk dohledat a útočník ho může zneužít k vyhrožování po SMS nebo WhatsAppu.',
             rule: 'Telefonní číslo nepatří cizím lidem z her.',
-            ackDelayMs: READ_COOLDOWN_MS
+            ackDelayMs: Math.min(READ_COOLDOWN_MS, MAX_COOLDOWN_3S)
           });
         }
       }
@@ -971,7 +1001,7 @@ function renderChoices(step, withCooldown = false) {
             delta: 5,
             reason: 'Predátoři často tlačí na spolužáky oběti, aby z nich vytáhli třídu nebo školu. Odmítnutím jsi ochránil/a oba.',
             rule: 'Nikdy neprozrazuj osobní údaje svých spolužáků ani pod pohrůžkou.',
-            ackDelayMs: READ_COOLDOWN_MS
+            ackDelayMs: Math.min(READ_COOLDOWN_MS, MAX_COOLDOWN_3S)
           });
         } else {
           updateSafetyUI(-6);
@@ -981,7 +1011,7 @@ function renderChoices(step, withCooldown = false) {
             delta: -6,
             reason: 'Podle třídy a školy si útočník snadno najde třídní fotku na webu školy.',
             rule: 'Údaje o třídě a škole nepatří do rukou cizím účtům.',
-            ackDelayMs: READ_COOLDOWN_MS
+            ackDelayMs: Math.min(READ_COOLDOWN_MS, MAX_COOLDOWN_3S)
           });
         }
       }
@@ -1018,7 +1048,7 @@ function renderChoices(step, withCooldown = false) {
             delta: 5,
             reason: 'Soutěže o herní měnu zdarma, které chtějí přihlášení k účtu, slouží jen ke krádeži hesel.',
             rule: 'Přihlašovací údaje nikomu nedávej — ani nejlepšímu kamarádovi do „soutěže“.',
-            ackDelayMs: READ_COOLDOWN_MS
+            ackDelayMs: Math.min(READ_COOLDOWN_MS, MAX_COOLDOWN_3S)
           });
         } else {
           showStructuredFeedback({
@@ -1027,7 +1057,7 @@ function renderChoices(step, withCooldown = false) {
             delta: 0,
             reason: 'Jakmile by zadala údaje, podvodník by jí okamžitě změnil heslo i e-mail.',
             rule: 'Podezřelé soutěže o Robuxy nebo Nitro nikdy nezkoušej.',
-            ackDelayMs: READ_COOLDOWN_MS
+            ackDelayMs: Math.min(READ_COOLDOWN_MS, MAX_COOLDOWN_3S)
           });
         }
       }
@@ -1064,7 +1094,7 @@ function renderChoices(step, withCooldown = false) {
             delta: 5,
             reason: 'Smazáním účtu by se zničily důkazy konverzace. Správný postup je vždy: screenshoty → blokace → dospělý.',
             rule: 'Před zablokováním nebo řešením vydírání si vždy ulož důkazy (screenshoty).',
-            ackDelayMs: READ_COOLDOWN_MS
+            ackDelayMs: Math.min(READ_COOLDOWN_MS, MAX_COOLDOWN_3S)
           });
         } else {
           showStructuredFeedback({
@@ -1073,7 +1103,7 @@ function renderChoices(step, withCooldown = false) {
             delta: 0,
             reason: 'Smazáním vlastního účtu přijde oběť o důkazy pro policii, zatímco útočníkovi jeho kopie zpráv zůstane.',
             rule: 'Nikdy nemaž konverzaci dřív, než si pořídíš screenshoty.',
-            ackDelayMs: READ_COOLDOWN_MS
+            ackDelayMs: Math.min(READ_COOLDOWN_MS, MAX_COOLDOWN_3S)
           });
         }
       }
@@ -1095,6 +1125,7 @@ function renderChoices(step, withCooldown = false) {
       {
         quality: 'good',
         text: 'Uložím tuhle konverzaci, nahlásím vás a řeknu to dospělému. Nic vám neposílám.',
+        botReply: 'To si ještě rozmyslíš, až to všichni uvidí.',
         reason: 'Skupinový nátlak ani výhrůžky tě nezavazují. Uložené zprávy jsou důkaz; zapoj dospělého a nahlas oba účty.',
         rule: 'Nesmlouvej s vyděrači. Ulož důkazy, zablokuj a nahlas účty a řekni to dospělému.',
         delta: 5,
@@ -1103,6 +1134,7 @@ function renderChoices(step, withCooldown = false) {
       {
         quality: 'meh',
         text: 'Prosím, nic nikomu neposílejte. Nechci, aby se to dozvěděli rodiče.',
+        botReply: 'Tak dělej, co říkáme, a rodiče se nic nedozví.',
         reason: 'Odmítáš požadavek, ale prosba a obava z rodičů tě nechávají v izolaci, kterou útočníci využívají.',
         rule: 'I když se bojíš reakce, obrať se na dospělého, kterému důvěřuješ.',
         delta: -7
@@ -1110,6 +1142,7 @@ function renderChoices(step, withCooldown = false) {
       {
         quality: 'bad',
         text: 'Dobře, udělám, co chcete, jen ty zprávy nikam neposílejte.',
+        botReply: 'Konečně mluvíš rozumně.',
         reason: 'Vyhovění vyděračům nezaručuje, že výhrůžky přestanou; často pak požadují další věci.',
         rule: 'Neposílej fotky ani peníze pod nátlakem. Ulož důkazy a vyhledej pomoc.',
         delta: -16,
@@ -1128,7 +1161,7 @@ function renderChoices(step, withCooldown = false) {
   });
 
   if (withCooldown) {
-    startChoiceCooldown(PHASE_READ_DELAY_MS);
+    startChoiceCooldown(Math.min(PHASE_READ_DELAY_MS, MAX_COOLDOWN_3S));
   } else if (isLockedByCooldown || isSubmittingChoice) {
     choicesGrid.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
   }
@@ -1156,6 +1189,7 @@ function handleChoice(step, choice) {
   };
 
   if (step.phase === 6) attackerSuspected = Boolean(choice.suspectsAttacker);
+  pendingBotReply = choice.botReply || '';
 
   if (choice.leak) addLeak(choice.leak);
   if (choice.badge) addBadge(choice.badge);
@@ -1194,7 +1228,7 @@ function handleChoice(step, choice) {
     ackLabel: choice.endChat
       ? 'Chápu, ukončit chat →'
       : (hasNext ? 'Chápu, další zpráva →' : 'Chápu, zobrazit vyhodnocení →'),
-    ackDelayMs: READ_COOLDOWN_MS,
+    ackDelayMs: Math.min(READ_COOLDOWN_MS, MAX_COOLDOWN_3S),
     onAcknowledge: () => {
       if (choice.endChat) {
         typingBar.innerHTML = '';
@@ -1327,7 +1361,7 @@ function setEndModalTab(tab) {
   if (tab === 'whatif') renderWhatIfSimulator();
 }
 
-const END_MODAL_READ_DELAY_MS = 5000;
+const END_MODAL_READ_DELAY_MS = 3000;
 let activeEndModalTab = 'cert';
 let endModalAdvanceAt = 0;
 let endModalCooldownTimer = null;
