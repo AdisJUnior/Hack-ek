@@ -19,7 +19,7 @@ let privacySaved = false;
 let attackerSuspected = false;
 
 const READ_COOLDOWN_MS = 3000;
-const PHASE_READ_DELAY_MS = 12000;
+const PHASE_READ_DELAY_MS = 3000;
 let isLockedByCooldown = false;
 let isSubmittingChoice = false;
 let cooldownInterval = null;
