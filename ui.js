@@ -1,4 +1,4 @@
-    function getCurrentSlots() {
+function getCurrentSlots() {
       if (state.mode === "match" || state.mode === "countdown") {
         return [
           { id: "sword", label: "Meč [1/+]", action: "sword" },
@@ -279,17 +279,17 @@
           {
             label: "jo vklidu",
             reply: "jo vklidu",
-            botReaction: `super, tady mas link, klikni na to pls: ${DISCORD_REDIRECT_URL}`
+            botReaction: "super, tady mas link, klikni na to pls"
           },
           {
             label: "proc ne tady?",
             reply: "proc ne tady?",
-            botReaction: `tady to vsechno cenzuruje a nejde nic poslat, pojd tam pls: ${DISCORD_REDIRECT_URL}`
+            botReaction: "tady to vsechno cenzuruje a nejde nic poslat, pojd tam pls"
           },
           {
             label: "nwm, radsi zustanu tady",
             reply: "nwm, radsi zustanu tady",
-            botReaction: `vzdyt o nic nejde, jen na chvili pls pls, tady je odkaz: ${DISCORD_REDIRECT_URL}`
+            botReaction: "vzdyt o nic nejde, jen na chvili pls pls, tady je odkaz"
           }
         ], opt => advanceChat(3, botName, opt.botReaction));
       } else if (step === 3) {
