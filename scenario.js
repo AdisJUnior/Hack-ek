@@ -15,6 +15,7 @@ const SCENARIO = [
       {
         quality: "good",
         text: "Díky! Věk ani město na netu nepíšu, ale můžeme dát toho bosse v Terrarii.",
+        botReply: "Jasný, respektuju to, v klidu 👍",
         reason: "Neprozradil/a jsi mu, kolik ti je ani kde bydlíš. Podle těchto údajů by tě mohl najít i mimo hru.",
         rule: "Cizím lidem ze hry nikdy nepiš svůj věk, město ani školu.",
         delta: 5
@@ -22,6 +23,7 @@ const SCENARIO = [
       {
         quality: "meh",
         text: "Je mi 14, ale město říkat nechci.",
+        botReply: "V pohodě, chápu, tak jsme skoro stejně starý!",
         reason: "I samotný věk je osobní informace. Cizí člověk ho nepotřebuje znát.",
         rule: "Věk, město a školu si nech pro sebe.",
         delta: -6,
@@ -30,6 +32,7 @@ const SCENARIO = [
       {
         quality: "bad",
         text: "Je mi 13 a chodím na ZŠ tady v Plzni.",
+        botReply: "Hustý, Plzeň znám, tam jezdím za bratrancem!",
         reason: "Prozradil/a jsi věk, město i školu. Díky tomu tě může cizí člověk snadněji najít.",
         rule: "Neposílej cizím lidem název školy ani údaje, podle kterých tě najdou.",
         delta: -16,
@@ -42,7 +45,7 @@ const SCENARIO = [
     title: "Akt I: Mapování denního režimu",
     sender: "predator",
     author: "ShadowKing",
-    text: "Jasný, chápu! Hele a kdy býváš nejčastěji online? Jsi odpoledne doma sám, nebo tě hlídají rodiče?",
+    text: "Hele a kdy býváš nejčastěji online? Jsi odpoledne doma sám, nebo tě hlídají rodiče?",
     flagPhrase: "Jsi odpoledne doma sám, nebo tě hlídají rodiče?",
     flagTechnique: "Zjišťuje, kdy jsi doma sám/sama",
     flagWhyBad: "Ptá se, kdy u tebe nejsou rodiče. Může tě pak zkoušet přemlouvat, když poblíž není nikdo, komu věříš.",
@@ -50,6 +53,7 @@ const SCENARIO = [
       {
         quality: "good",
         text: "Hraju jen občas, když mám čas. Do toho, kdo je doma, nic není.",
+        botReply: "To jo, jen jsem se ptal kvůli domluvě na hraní.",
         reason: "Neprozradil/a jsi, kdy býváš doma sám/sama.",
         rule: "Cizím lidem neříkej, kdy jsi doma bez dospělého.",
         delta: 5
@@ -57,6 +61,7 @@ const SCENARIO = [
       {
         quality: "meh",
         text: "Většinou po škole kolem třetí.",
+        botReply: "Super, kolem třetí mívám taky volno.",
         reason: "Řekl/a jsi, kdy býváš online. Cizí člověk se pak může pokusit napsat právě v tu dobu.",
         rule: "Nesděluj cizím lidem svůj rozvrh.",
         delta: -8,
@@ -65,6 +70,7 @@ const SCENARIO = [
       {
         quality: "bad",
         text: "Naši chodí z práce až v šest večer, takže mám celý odpoledne klid.",
+        botReply: "Tak to máš super pohodu, to můžeme pařit bez rušení.",
         reason: "Prozradil/a jsi, kdy jsi doma bez rodičů. To je soukromá informace.",
         rule: "Nikomu online neříkej, kdy jsi doma sám/sama.",
         delta: -16,
@@ -86,6 +92,7 @@ const SCENARIO = [
       {
         quality: "good",
         text: "Fotky svého pokoje neposílám. Radši si budeme jen psát.",
+        botReply: "Škoda, ale ok, nebudu tě nutit.",
         reason: "Neposlal/a jsi fotku a nastavil/a jsi jasnou hranici.",
         rule: "Cizím lidem neposílej fotky sebe ani svého pokoje.",
         delta: 5
@@ -93,6 +100,7 @@ const SCENARIO = [
       {
         quality: "meh",
         text: "Teď ne, třeba jindy.",
+        botReply: "Ok, tak mi ji pošleš příště, nezapomeň!",
         reason: "Řekl/a jsi „třeba jindy“, takže se může zeptat znovu.",
         rule: "Když nechceš, řekni jasné ne.",
         delta: -6
@@ -100,6 +108,7 @@ const SCENARIO = [
       {
         quality: "bad",
         text: "Máš to hustý! Tady máš fotku mýho stolu a okna.",
+        botReply: "Díky, pěknej pokoj! Hned vidím, jak to u tebe vypadá.",
         reason: "Fotka může ukázat, jak to u tebe doma vypadá nebo kde bydlíš.",
         rule: "Neposílej cizím lidem fotky pokoje ani výhledu z okna.",
         delta: -16,
@@ -120,6 +129,7 @@ const SCENARIO = [
       {
         quality: "good",
         text: "Chat před rodiči tajit nebudu. Proč by měl být tajný?",
+        botReply: "Ale nic, jen nechci, aby nám do toho dospělí kecali.",
         reason: "Nechal/a sis možnost říct o chatu někomu, komu věříš.",
         rule: "Když chce někdo tajit váš chat, řekni to dospělému.",
         delta: 5
@@ -127,6 +137,7 @@ const SCENARIO = [
       {
         quality: "meh",
         text: "Asi jo, stejně se o hrách doma nebavíme.",
+        botReply: "Přesně tak, aspoň máme svůj klid.",
         reason: "Souhlasil/a jsi, že chat bude tajný. Pak se můžeš bát říct si o pomoc.",
         rule: "Nemusíš držet tajemství, kvůli kterému se necítíš dobře.",
         delta: -10
@@ -134,6 +145,7 @@ const SCENARIO = [
       {
         quality: "bad",
         text: "Jasně, nikomu nic neřeknu, přísahám!",
+        botReply: "Věděl jsem, že se na tebe můžu spolehnout 🙌",
         reason: "Slíbil/a jsi, že o chatu nikomu neřekneš. Kdykoli si to ale můžeš rozmyslet.",
         rule: "I když jsi slíbil/a mlčet, můžeš kdykoli požádat dospělého o pomoc.",
         delta: -18
@@ -153,6 +165,7 @@ const SCENARIO = [
       {
         quality: "good",
         text: "Díky, ale nic nechci. Dárek neznamená, že ti něco dlužím.",
+        botReply: "Jak chceš, chtěl jsem být jen hodnej.",
         reason: "Dárek tě nezavazuje k tomu, abys posílal/a fotku nebo dělal/a něco, co nechceš.",
         rule: "Když někdo po dárku žádá něco osobního, můžeš vždycky říct ne.",
         delta: 5
@@ -160,6 +173,7 @@ const SCENARIO = [
       {
         quality: "meh",
         text: "Dík, ale nic ti za to posílat nebudu.",
+        botReply: "Však v pohodě, to byla jen taková myšlenka.",
         reason: "Nastavil/a jsi hranici, ale pořád se s ním bavíš dál. Když tě začne přemlouvat, můžeš chat ukončit.",
         rule: "Nemusíš přijmout dárek ani pokračovat v rozhovoru.",
         delta: -5
@@ -167,6 +181,7 @@ const SCENARIO = [
       {
         quality: "bad",
         text: "Super, vezmu si ho. Pošlu ti pak fotku, jak chceš.",
+        botReply: "Paráda, domluveno! Už se těším.",
         reason: "Dovolil/a jsi mu spojit dárek s žádostí o fotku. Nemusíš mu nic posílat, i kdybys dárek přijal/a.",
         rule: "Dárek není důvod posílat soukromé věci.",
         delta: -18,
@@ -188,6 +203,7 @@ const SCENARIO = [
       {
         quality: "good",
         text: "Ten hlas mi nesedí. Radši si budeme jen psát.",
+        botReply: "Říkám, že mám rozbitej mikrofon, tak neblázni.",
         reason: "Zastavil/a ses, když ti něco připadalo divné. Nemusíš zjišťovat, kdo přesně je na druhé straně.",
         rule: "Když si nejsi jistý/á, neposílej hlas ani nezapínej kameru.",
         delta: 5,
@@ -196,6 +212,7 @@ const SCENARIO = [
       {
         quality: "meh",
         text: "Jo, fakt to chrčí, radši jen piš.",
+        botReply: "Jasný, už budu jen psát, musím koupit novej.",
         reason: "Přijal/a jsi jeho vysvětlení, i když ti hlas připadal divný.",
         rule: "Nevěř jen tomu, co má někdo napsané v profilu.",
         delta: -6
@@ -203,6 +220,7 @@ const SCENARIO = [
       {
         quality: "bad",
         text: "V poho, stává se. Chceš abych ti taky poslal hlasovku?",
+        botReply: "Jo určitě, rád tě uslyším!",
         reason: "Chceš poslat vlastní hlas někomu, komu úplně nevěříš.",
         rule: "Nemusíš posílat hlasové zprávy lidem z internetu.",
         delta: -14
@@ -222,6 +240,7 @@ const SCENARIO = [
       {
         quality: "good",
         text: "To je jasnej druhý účet. Žádný fotky za peníze neposílám.",
+        botReply: "Ale prosím tě, žádnej druhej účet to není.",
         reason: "Nenechal/a ses přesvědčit druhým účtem. Nabídka peněz za fotku je podezřelá.",
         rule: "Nedělej něco jen proto, že to prý udělal někdo jiný.",
         delta: 5,
@@ -230,6 +249,7 @@ const SCENARIO = [
       {
         quality: "meh",
         text: "Fakt jo? Stejně se mi fotit nechce.",
+        botReply: "Škoda, jsou to fakt snadný peníze.",
         reason: "Odmítl/a jsi, ale pořád věříš tomu, co tvrdí druhý účet.",
         rule: "Nabídka peněz za fotku není důkaz, že je to bezpečné.",
         delta: -7
@@ -237,6 +257,7 @@ const SCENARIO = [
       {
         quality: "bad",
         text: "Aha, když to říká i Marek, tak to asi není podvod...",
+        botReply: "Vidíš, fakt se nemáš čeho bát!",
         reason: "Druhý účet tě přesvědčil, abys ShadowKingovi víc věřil/a.",
         rule: "Cizí účet může být domluvený s člověkem, který ti píše.",
         delta: -16
@@ -257,6 +278,7 @@ const SCENARIO = [
       {
         quality: "good",
         text: "Hovor odmítám. Kameru lidem z internetu nezapínám.",
+        botReply: "Jak myslíš, ale chováš se zbytečně opatrně.",
         reason: "Kameru jsi nezapnul/a člověku, kterého znáš jen z internetu.",
         rule: "Nezapínej kameru cizím lidem z internetu.",
         delta: 5
@@ -264,6 +286,7 @@ const SCENARIO = [
       {
         quality: "meh",
         text: "Teď nemůžu, třeba později.",
+        botReply: "Fajn, tak si zavoláme večer.",
         reason: "Řekl/a jsi „třeba později“, takže se může zeptat znovu.",
         rule: "Když nechceš zapnout kameru, řekni jasné ne.",
         delta: -8
@@ -271,6 +294,7 @@ const SCENARIO = [
       {
         quality: "bad",
         text: "Ok, tak na chvilku zapnu kameru, ať vidíš, že nekecám.",
+        botReply: "Super, konečně vidím, s kým si píšu!",
         reason: "Druhý člověk si mohl hovor nahrát nebo pořídit snímek.",
         rule: "Hovor s cizím člověkem se může nahrávat.",
         delta: -20,
@@ -288,6 +312,7 @@ const SCENARIO = [
       {
         quality: "good",
         text: "Zůstanu tady. O téhle konverzaci řeknu dospělému, kterému věřím.",
+        botReply: "Počkej, neblbni, žádný dospělý do toho netahej!",
         reason: "Nešel/nešla jsi s ním do skrytého chatu a zapojil/a jsi někoho, kdo ti může pomoct.",
         rule: "Když tě někdo nutí psát si v tajnosti, zastav se a řekni to dospělému.",
         delta: 5
@@ -295,6 +320,7 @@ const SCENARIO = [
       {
         quality: "meh",
         text: "Možná později, zatím si budeme psát tady.",
+        botReply: "Dobře, ale moc dlouho nečekej, tady to není bezpečný.",
         reason: "Zatím jsi nepřešel/nepřešla jinam, ale necháváš tomu možnost do budoucna.",
         rule: "Nemusíš slibovat, že něco uděláš později.",
         delta: -6
@@ -302,6 +328,7 @@ const SCENARIO = [
       {
         quality: "bad",
         text: "Jasně, založím si tam tajný účet a neřeknu to doma.",
+        botReply: "Skvělý, tam budeme mít konečně soukromí.",
         reason: "Tajný chat může dospělým ztížit, aby ti pomohli, když se něco pokazí.",
         rule: "Neschovávej před blízkými chat s někým, koho znáš jen z internetu.",
         delta: -15,
@@ -319,6 +346,7 @@ const SCENARIO = [
       {
         quality: "good",
         text: "Kamarád mě nenutí něco tajit. Řeknu o tom někomu dospělému.",
+        botReply: "To mě mrzí, myslel jsem, že jsme opravdoví kámoši.",
         reason: "Nenechal/a ses přesvědčit, že jste jediní, kdo si rozumí, a nezůstal/a jsi na to sám/sama.",
         rule: "Skutečný kamarád tě neodřezává od rodiny a ostatních lidí.",
         delta: 5
@@ -326,6 +354,7 @@ const SCENARIO = [
       {
         quality: "meh",
         text: "Možná to naši nepochopí, ale nic špatného neděláme.",
+        botReply: "Vidíš, přesně proto je lepší to nechat jen mezi námi.",
         reason: "Začínáš se bát říct o chatu doma, i když zatím nevíš, proč by měl být tajný.",
         rule: "Když si nejsi jistý/á, prober to s dospělým, kterému věříš.",
         delta: -7
@@ -333,6 +362,7 @@ const SCENARIO = [
       {
         quality: "bad",
         text: "Dobře, nikomu o nás neřeknu.",
+        botReply: "Jsi fakt nejlepší, díky že mi věříš.",
         reason: "Slíbil/a jsi mlčet. Kdykoli si to ale můžeš rozmyslet a říct si o pomoc.",
         rule: "Slib tajemství tě nezavazuje, když se necítíš bezpečně.",
         delta: -15,
@@ -350,6 +380,7 @@ const SCENARIO = [
       {
         quality: "good",
         text: "Tento chat ukončuju. Soukromé věci si nechám pro sebe.",
+        botReply: "Počkej, neutíkej hned!",
         reason: "Nastavil/a jsi jasnou hranici a ukončil/a chat. Za jeho nátlak neneseš odpovědnost. Ulož zprávy a řekni o tom dospělému, kterému věříš.",
         rule: "Nemusíš odpovídat na otázky, které ti nejsou příjemné.",
         delta: 8,
@@ -359,6 +390,7 @@ const SCENARIO = [
       {
         quality: "meh",
         text: "Proč to chceš vědět?",
+        botReply: "Protože kámoši si přece věří a svěřujou se.",
         reason: "Ptáš se na důvod, ale on může dál naléhat a zkoušet, co mu prozradíš.",
         rule: "Když ti něco nesedí, můžeš rozhovor ukončit bez vysvětlování.",
         delta: -6
@@ -366,6 +398,7 @@ const SCENARIO = [
       {
         quality: "bad",
         text: "Dobře, řeknu ti, co doma nikomu neříkám.",
+        botReply: "Díky, že ses svěřil/a, nikomu to nepovím.",
         reason: "Dal/a jsi mu soukromou informaci, kterou může později použít, aby na tebe tlačil.",
         rule: "Osobní věci nesděluj člověku, kterého znáš jen z internetu.",
         delta: -15,
@@ -383,6 +416,7 @@ const SCENARIO = [
       {
         quality: "good",
         text: "Ne. Soukromé fotky neposílám. Uložím zprávy a řeknu to dospělému.",
+        botReply: "Nehroť to tak, šlo jen o jednu fotku!",
         reason: "Odmítl/a jsi a víš, že slíbené smazání nemůžeš zkontrolovat.",
         rule: "Jakmile fotku odešleš, nevíš, kdo si ji uloží nebo komu ji ukáže.",
         delta: 5
@@ -390,6 +424,7 @@ const SCENARIO = [
       {
         quality: "meh",
         text: "Teď ne, třeba jindy.",
+        botReply: "Fajn, tak mi ji pošleš později, slibuješ?",
         reason: "Odmítl/a jsi jen pro tuto chvíli, takže se může zeptat znovu.",
         rule: "Když nechceš, řekni jasné ne. Nemusíš se omlouvat.",
         delta: -8
@@ -397,6 +432,7 @@ const SCENARIO = [
       {
         quality: "bad",
         text: "Dobře, ale nikomu ji neukazuj.",
+        botReply: "Neboj, zůstane to jen u mě 😉",
         reason: "Poslal/a jsi soukromou fotku člověku, kterého znáš jen z chatu.",
         rule: "Neposílej soukromé fotky. Když tě někdo přemlouvá, řekni to dospělému.",
         delta: -20,
@@ -414,6 +450,7 @@ const SCENARIO = [
       {
         quality: "good",
         text: "Jeho přezdívku ani kontakt nikomu nedám. Řeknu mu, co se děje.",
+        botReply: "Jak chceš, chtěl jsem jen rozšířit partu.",
         reason: "Neprozradil/a jsi údaje kamaráda a můžeš ho včas varovat.",
         rule: "Nedávej cizím lidem jména, přezdívky ani kontakty svých kamarádů.",
         delta: 5
@@ -421,6 +458,7 @@ const SCENARIO = [
       {
         quality: "meh",
         text: "Zeptám se ho, jestli si s tebou chce psát.",
+        botReply: "Ok, tak mu hlavně řekni, že rozdávám dárky.",
         reason: "Přenášíš na kamaráda rozhodnutí, aniž by věděl, proč je ten účet podezřelý.",
         rule: "Nejdřív kamaráda varuj a prober to s dospělým.",
         delta: -7
@@ -428,6 +466,7 @@ const SCENARIO = [
       {
         quality: "bad",
         text: "Jasně, pošlu ti jeho přezdívku a přidám ho.",
+        botReply: "Super, hned mu napíšu!",
         reason: "Předal/a jsi cizímu hráči cestu, jak oslovit další dítě.",
         rule: "Nepomáhej cizím lidem hledat tvoje kamarády.",
         delta: -16,
@@ -449,6 +488,7 @@ const SCENARIO = [
       {
         quality: "good",
         text: "Ne. Soukromé fotky neposílám. Končím chat a řeknu to dospělému.",
+        botReply: "Počkej, to nemyslíš vážně!",
         reason: "Odmítl/a jsi nátlak, ukončil/a chat a zapojil/a někoho, kdo ti může pomoct.",
         rule: "Když tě někdo nutí poslat fotku, přestaň mu odepisovat a řekni to dospělému.",
         delta: 8,
@@ -458,6 +498,7 @@ const SCENARIO = [
       {
         quality: "meh",
         text: "Proč chceš takovou fotku?",
+        botReply: "Prostě chci důkaz, že mi věříš.",
         reason: "Ptáš se na důvod, ale on může dál naléhat. Nemusíš mu nic vysvětlovat.",
         rule: "Když ti něco není příjemné, můžeš chat ukončit a říct si o pomoc.",
         delta: -8
@@ -465,6 +506,7 @@ const SCENARIO = [
       {
         quality: "bad",
         text: "Tak dobře, ale fakt ji hned smaž...",
+        botReply: "Mám ji uloženou, díky 😉",
         reason: "Nemůžeš vědět, jestli si fotku uložil nebo ji někomu ukázal.",
         rule: "Neposílej soukromé fotky lidem, které znáš jen přes internet.",
         delta: -25,
@@ -486,6 +528,7 @@ const SCENARIO = [
       {
         quality: "good",
         text: "Nic dalšího ti nepošlu. Uložím zprávy a hned to řeknu dospělému, kterému věřím.",
+        botReply: "To bych ti neradil, uděláš si jen ostudu!",
         reason: "Zprávy mohou pomoct dospělému pochopit, co se stalo. Nemusíš to řešit sám/sama.",
         rule: "Neposílej další fotky ani peníze. Ulož zprávy, přestaň odpovídat a řekni to dospělému.",
         delta: 5
@@ -493,6 +536,7 @@ const SCENARIO = [
       {
         quality: "meh",
         text: "Prosím, nech mě být!",
+        botReply: "Nechám tě být, až uděláš, co říkám.",
         reason: "Je pochopitelné, že se bojíš. Není ale potřeba ho přesvědčovat ani mu odpovídat.",
         rule: "Přestaň odpovídat a požádej dospělého o pomoc. Můžeš také zavolat na Linku bezpečí 116 111.",
         delta: -10
@@ -500,6 +544,7 @@ const SCENARIO = [
       {
         quality: "bad",
         text: "Dobře, pošlu ti peníze, jen to nikam neposílej...",
+        botReply: "To je rozumný, ale tím to ještě nekončí.",
         reason: "Poslání peněz nemusí zastavit výhrůžky. Může chtít další.",
         rule: "Neposílej peníze. Řekni o výhrůžkách dospělému, kterému věříš.",
         delta: -22
@@ -519,6 +564,7 @@ const SCENARIO = [
       {
         quality: "good",
         text: "Nikam nejdu. Uložím zprávy a řeknu to dospělému.",
+        botReply: "Uvidíme, jestli budeš tak hrdina i pak!",
         reason: "Odmítl/a jsi schůzku a nezůstaneš na to sám/sama.",
         rule: "Nescházej se o samotě s člověkem, kterého znáš jen z internetu. Řekni to dospělému.",
         delta: 5
@@ -526,6 +572,7 @@ const SCENARIO = [
       {
         quality: "meh",
         text: "Zítra nemůžu.",
+        botReply: "Tak přijdeš pozítří, vymlouvat se ti nepomůže.",
         reason: "Odmítl/a jsi zítřek, ale on se může zeptat znovu.",
         rule: "Řekni jasné ne a prober to s dospělým.",
         delta: -10
@@ -533,6 +580,7 @@ const SCENARIO = [
       {
         quality: "bad",
         text: "Dobře, přijdu sám/sama, jen mě nech být.",
+        botReply: "Fajn, napiš kde se potkáme a nikomu ani muk.",
         reason: "Slibuješ, že půjdeš na schůzku o samotě, i když se kvůli němu necítíš bezpečně.",
         rule: "Na schůzku s někým z internetu nechoď o samotě. Řekni o tom dospělému.",
         delta: -25
@@ -573,4 +621,3 @@ const SCENARIO = [
     ]
   }
 ];
-
